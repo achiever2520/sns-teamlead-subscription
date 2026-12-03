@@ -49,7 +49,7 @@ projects/sflip-teamlead/
 
 히어로 하단의 '6개월 뒤 회사에 남는 것' 3줄 스트립(대행사 / 직원 교육 / 에스플립)으로 "무엇이 남는가"를 첫 화면에서 끝냅니다. 헤더·히어로에는 가격 숫자가 없습니다(1280×800에서 히어로 전체가 한 화면에 들어옴).
 
-**CSS/JS 캐시**: GitHub Pages가 이전 `style.css`를 캐시해 구 CSS로 렌더링되는 문제가 있어 `assets/style.css?v=3.5`처럼 버전 쿼리를 붙입니다. 스타일을 고칠 때마다 이 값을 올리세요.
+**CSS/JS 캐시**: GitHub Pages가 이전 `style.css`를 캐시해 구 CSS로 렌더링되는 문제가 있어 `assets/style.css?v=4.0`처럼 버전 쿼리를 붙입니다. 스타일을 고칠 때마다 이 값을 올리세요. (2026-12-03 v4.0 = 가독성 대수술)
 
 ## 가격 (VAT 별도)
 
@@ -75,6 +75,14 @@ projects/sflip-teamlead/
 - 저장소: `achiever2520/sns-teamlead-subscription` (`main`, `gh-pages` 동일 내용)
 - 주소: https://achiever2520.github.io/sns-teamlead-subscription/
 - `.nojekyll` 포함
+
+## v4.0 타이포·레이아웃 기준(2026-12-03)
+
+- 폰트: **Pretendard static**(jsDelivr `pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.min.css`). *variable* 버전은 이 브라우저에서 굵기 축이 적용되지 않아 static으로 고정했습니다. 본문 17px/500, 제목 800, 리드 17px/500.
+- 다크 섹션 텍스트 하한: 보조 `#CBD5E1`, 본문 `#E2E8F0`, 제목 `#FFFFFF`. 라이트 섹션: 본문 `#27303F`, 보조 `#39434F`.
+- 히어로: 화이트 배경 · 3줄 헤드라인(800) · CTA 2개 · 우측 숫자 3개(2명/6개월/무제한) · 하단 전폭 SVG 곡선(파트너 투입 ↘ 검정 / 직원 역량 ↗ 주황 / 3~4개월 교차점 마커). 스크롤 진입 시 `chart-in` 클래스로 면적·선이 그려집니다.
+- 좌하단 성과 토스트: `#proofToast`(닫기 시 `sessionStorage.sflipToastClosed`), 7초마다 5건 순환.
+- 카드 문구는 1~2줄(25~35자)로 압축했습니다. 새 문구를 넣을 때도 이 길이를 유지하세요.
 
 ## 참고
 
