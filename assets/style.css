@@ -18,8 +18,8 @@
   --brass-2:#c39a5f;
   --red:#c2410c;
   --red-2:#dc2626;
-  --serif:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Noto Sans KR','Apple SD Gothic Neo',sans-serif;
-  --sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Noto Sans KR','Apple SD Gothic Neo',sans-serif;
+  --serif:'Pretendard',-apple-system,BlinkMacSystemFont,'Noto Sans KR','Apple SD Gothic Neo',sans-serif;
+  --sans:'Pretendard',-apple-system,BlinkMacSystemFont,'Noto Sans KR','Apple SD Gothic Neo',sans-serif;
   --mono:'IBM Plex Mono','SFMono-Regular',Menlo,monospace;
   --maxw:1200px;
   --pad:clamp(18px,5vw,40px);
@@ -1668,3 +1668,21 @@ table.opt th,table.opt td{font-size:14.5px;line-height:1.55;padding:11px 9px}
   .proof-toast .t2{font-size:12px}
 }
 .nav{background:rgba(255,255,255,.95)}
+
+/* ---- V4c · font fallback + contrast fixes (verified by audit) ---- */
+.hero{padding-top:clamp(24px,3.4vw,46px)}
+.hero-sub{margin-top:16px}
+.hero-cta{margin-top:clamp(18px,2.2vw,26px)}
+.hero-chart{margin-top:clamp(20px,2.6vw,34px)}
+.chart-canvas{height:clamp(210px,26vw,336px)}
+.lb-cap{right:10px;bottom:10%}
+.bac .num .b{color:#55617a}
+.bac .num .ar{color:#55617a}
+.build .stays b,.brow .stays b{color:#b3300a}
+.care-card .tagline{color:#6f5528}
+.care-card.lead-c .tagline{color:#e8c99a}
+.a-col.us .a-price small{color:#39434f}
+.formcard .fh span{color:#6f5528}
+.formcard .mut,.out .mut,.out p.mut{color:#39434f}
+.hero .eyebrow{color:#6f5528}
+.hero-stats span{color:#2b3546}
