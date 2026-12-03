@@ -957,7 +957,7 @@ table.opt{width:100%;border-collapse:collapse;margin-bottom:12px}
   padding:clamp(22px,3vw,34px);box-shadow:0 30px 70px -56px rgba(13,17,23,.7)}
 .hero-turn .k{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--brass)}
 .hero-turn h2{font-size:clamp(23px,2.9vw,36px);line-height:1.36;letter-spacing:-.035em;margin:10px 0 12px}
-.hero-turn h2 em{font-style:normal;color:var(--red)}
+.hero-turn h2 em{font-style:normal;color:var(--red);white-space:nowrap}
 .hero-turn p{font-size:clamp(14px,1.3vw,15.5px);line-height:1.82;color:#3f444c;margin:0}
 .hero-turn p b{font-weight:600;color:var(--ink)}
 .hero-turn .hero-cta{margin-top:22px}
