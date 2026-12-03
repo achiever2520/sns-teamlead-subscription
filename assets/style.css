@@ -741,6 +741,11 @@ table.opt{width:100%;border-collapse:collapse;margin-bottom:12px}
 .mult-cta .chip{color:#e8dcc6;border-color:rgba(195,161,115,.45);background:rgba(195,161,115,.1)}
 .mult-cta .acts{display:flex;flex-wrap:wrap;gap:10px;align-content:center;justify-content:flex-end;position:relative;z-index:1}
 
+@media(max-width:760px){
+  .vs{grid-template-columns:minmax(0,1fr)}
+  .metric .sec-head h2{font-size:clamp(24px,6.6vw,30px)}
+  .vs .nums{gap:18px}
+}
 @media(max-width:940px){
   .pstats{grid-template-columns:repeat(2,minmax(0,1fr))}
   .pstat:nth-child(3){border-left:0}
