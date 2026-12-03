@@ -992,8 +992,8 @@ table.opt{width:100%;border-collapse:collapse;margin-bottom:12px}
 .brow ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line-soft)}
 .brow li{position:relative;font-size:13.5px;line-height:1.62;color:#3f444c;padding:9px 0 9px 16px;border-bottom:1px solid var(--line-soft)}
 .brow li::before{content:"";position:absolute;left:0;top:16px;width:7px;height:1px;background:var(--brass)}
-.brow .out{margin:14px 0 0;font-family:var(--serif);font-size:14.5px;letter-spacing:-.02em;color:var(--mut)}
-.brow .out b{color:var(--red);font-weight:600;font-size:16px}
+.brow .stays{margin:14px 0 0;font-family:var(--serif);font-size:14.5px;letter-spacing:-.02em;color:var(--mut)}
+.brow .stays b{color:var(--red);font-weight:600;font-size:16px}
 .build-note{margin-top:clamp(22px,3vw,32px);border:1px solid var(--line);border-left:3px solid var(--red);
   background:rgba(201,60,20,.045);padding:18px 22px;font-size:13.5px;line-height:1.78;color:#3f444c}
 .build-note b{color:var(--ink)}
