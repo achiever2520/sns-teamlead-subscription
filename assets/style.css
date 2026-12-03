@@ -1687,3 +1687,15 @@ table.opt th,table.opt td{font-size:14.5px;line-height:1.55;padding:11px 9px}
 .hero .eyebrow{color:#6f5528}
 .hero-stats span{color:#2b3546}
 .pfeat .big .ar,.feat .big .ar{color:#64748b}
+/* ---- V4d · 표/라벨 최소 크기 마무리 ---- */
+.pp-t th,.pp-t td{font-size:15.5px}
+.pp-t thead th{font-size:12.5px}
+.pp-t tbody th span{font-size:13px}
+table.opt th,table.opt td{font-size:15px}
+.opt thead th{font-size:12.5px}
+.spec-hd .n,.lc-hd .n,.spec-row dt{font-size:12.5px}
+.ec .who,.bcase .who,.pcase .who,.trust .ic,.flow .st{font-size:12.5px}
+@media(max-width:760px){
+  .pp-t th,.pp-t td{font-size:14.5px}
+  .opt td{font-size:14px}
+}
