@@ -2,31 +2,131 @@
   'use strict';
 
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var supportsIO = 'IntersectionObserver' in window;
+
+  /* ---------- scroll progress ---------- */
+  var bar = document.querySelector('.progress');
+  function paintProgress() {
+    if (!bar) return;
+    var h = document.documentElement.scrollHeight - window.innerHeight;
+    var p = h > 0 ? Math.min(1, Math.max(0, window.scrollY / h)) : 0;
+    bar.style.width = (p * 100).toFixed(2) + '%';
+  }
+  paintProgress();
+  window.addEventListener('scroll', paintProgress, { passive: true });
+  window.addEventListener('resize', paintProgress);
 
   /* ---------- reveal on scroll ---------- */
-  if (!reduced && 'IntersectionObserver' in window) {
+  function stagger(el) {
+    var parent = el.parentElement;
+    if (!parent) return;
+    var sibs = Array.prototype.filter.call(parent.children, function (c) {
+      return c.classList && c.classList.contains('rv');
+    });
+    var i = sibs.indexOf(el);
+    if (i > 0) el.style.setProperty('--d', (Math.min(i, 6) * 0.075).toFixed(3) + 's');
+  }
+
+  if (!reduced && supportsIO) {
     document.documentElement.classList.add('anim');
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
       });
     }, { threshold: 0.08, rootMargin: '0px 0px -6% 0px' });
+
     document.querySelectorAll('.rv').forEach(function (el) {
-      var sibs = Array.prototype.filter.call(el.parentElement.children, function (c) {
-        return c.classList.contains('rv');
-      });
-      var i = sibs.indexOf(el);
-      if (i > 0) el.style.transitionDelay = Math.min(i, 5) * 0.07 + 's';
+      stagger(el);
       io.observe(el);
     });
-    // anything still hidden after load (e.g. above the fold) shows up
+
+    // hero copy enters as a sequence, not a block
+    document.querySelectorAll('[data-hero]').forEach(function (el, i) {
+      el.style.setProperty('--d', (0.06 + i * 0.09).toFixed(3) + 's');
+      window.requestAnimationFrame(function () { el.classList.add('in'); });
+    });
+
+    // anything still hidden in the first screen (slow fonts, etc.) shows up
     window.setTimeout(function () {
       document.querySelectorAll('.rv:not(.in)').forEach(function (el) {
         var r = el.getBoundingClientRect();
         if (r.top < window.innerHeight) el.classList.add('in');
       });
-    }, 600);
+    }, 700);
   }
+
+  /* ---------- count-up ---------- */
+  function formatNum(v, dec) {
+    var s = v.toFixed(dec);
+    var parts = s.split('.');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return parts.join('.');
+  }
+
+  function runCount(el) {
+    if (el.getAttribute('data-counted') === '1') return;
+    var target = parseFloat(el.getAttribute('data-count'));
+    if (isNaN(target)) return;
+    var dec = parseInt(el.getAttribute('data-decimals') || '0', 10);
+    var prefix = el.getAttribute('data-prefix') || '';
+    var suffix = el.getAttribute('data-suffix') || '';
+    var dur = parseInt(el.getAttribute('data-duration') || '1700', 10);
+    var t0 = null;
+
+    function frame(ts) {
+      if (t0 === null) t0 = ts;
+      var p = Math.min(1, (ts - t0) / dur);
+      var eased = 1 - Math.pow(1 - p, 4);
+      el.textContent = prefix + formatNum(target * eased, dec) + suffix;
+      if (p < 1) window.requestAnimationFrame(frame);
+      else { el.textContent = prefix + formatNum(target, dec) + suffix; el.setAttribute('data-counted', '1'); }
+    }
+    window.requestAnimationFrame(frame);
+  }
+
+  var counters = document.querySelectorAll('[data-count]');
+  if (!reduced && supportsIO) {
+    var cio = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { runCount(e.target); cio.unobserve(e.target); }
+      });
+    }, { threshold: 0.55, rootMargin: '0px 0px -8% 0px' });
+    counters.forEach(function (el) { cio.observe(el); });
+  }
+
+  /* ---------- tabs ---------- */
+  document.querySelectorAll('[data-tabs]').forEach(function (box) {
+    var tabs = Array.prototype.slice.call(box.querySelectorAll('.tab'));
+    var panels = Array.prototype.slice.call(box.querySelectorAll('.tpanel'));
+    if (!tabs.length || !panels.length) return;
+
+    function select(i) {
+      tabs.forEach(function (t, j) {
+        var on = i === j;
+        t.classList.toggle('on', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.setAttribute('tabindex', on ? '0' : '-1');
+      });
+      panels.forEach(function (p, j) { p.classList.toggle('on', i === j); });
+    }
+
+    tabs.forEach(function (t, i) {
+      t.addEventListener('click', function () { select(i); });
+      t.addEventListener('keydown', function (ev) {
+        var k = ev.key;
+        if (k !== 'ArrowRight' && k !== 'ArrowLeft' && k !== 'Home' && k !== 'End') return;
+        ev.preventDefault();
+        var n = i;
+        if (k === 'ArrowRight') n = (i + 1) % tabs.length;
+        if (k === 'ArrowLeft') n = (i - 1 + tabs.length) % tabs.length;
+        if (k === 'Home') n = 0;
+        if (k === 'End') n = tabs.length - 1;
+        tabs[n].focus();
+        select(n);
+      });
+    });
+    select(0);
+  });
 
   /* ---------- track preselect ---------- */
   document.querySelectorAll('[data-track]').forEach(function (a) {
