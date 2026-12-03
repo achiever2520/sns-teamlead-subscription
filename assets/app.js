@@ -236,4 +236,78 @@
       });
     });
   });
+  /* ---------- hero chart draw-in ---------- */
+  var chart = document.getElementById('heroChart');
+  if (chart) {
+    if (reduced || !supportsIO) {
+      chart.classList.add('chart-in');
+    } else {
+      var hio = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) { chart.classList.add('chart-in'); hio.unobserve(e.target); }
+        });
+      }, { threshold: 0.18 });
+      hio.observe(chart);
+      window.setTimeout(function () { chart.classList.add('chart-in'); }, 1400);
+    }
+  }
+
+  /* ---------- live proof toast ---------- */
+  var toast = document.getElementById('proofToast');
+  if (toast) {
+    var closeBtn = document.getElementById('proofToastClose');
+    var tTitle = toast.querySelector('[data-toast-title]');
+    var tSub = toast.querySelector('[data-toast-sub]');
+    var items = [
+      ['정육 대표님 교육 릴스 · 43만 뷰', '글 하나로 1만 → 43만 · 좋아요 400'],
+      ['댄스 프랜차이즈 · 창업 문의 3건', '직원 교육 2개월 차 · 일주일 4.3만 뷰'],
+      ['반려동물 용품 · 좋아요 2 → 336', '단 1시간 교육 · 조회수 6만'],
+      ['와인 계정 · 7일 조회수 56만', '교육 전 20만 → 같은 계정, 같은 사람'],
+      ['강남 한의원 · 저장 1,338', '1:1 컨설팅 후 · 문의로 돌아오는 숫자']
+    ];
+    var idx = 0;
+    var timer = null;
+    var closed = false;
+    try { closed = window.sessionStorage.getItem('sflipToastClosed') === '1'; } catch (e) {}
+
+    function paint(i) {
+      if (!tTitle || !tSub) return;
+      tTitle.textContent = items[i][0];
+      tSub.textContent = items[i][1];
+    }
+
+    function tick() {
+      if (closed) return;
+      toast.classList.add('is-swapping');
+      window.setTimeout(function () {
+        idx = (idx + 1) % items.length;
+        paint(idx);
+        toast.classList.remove('is-swapping');
+      }, 240);
+    }
+
+    function start() {
+      if (closed) return;
+      toast.classList.add('show');
+      if (!reduced) timer = window.setInterval(tick, 7000);
+    }
+    function stop() { if (timer) { window.clearInterval(timer); timer = null; } }
+
+    if (closeBtn) {
+      closeBtn.addEventListener('click', function () {
+        closed = true;
+        stop();
+        toast.classList.remove('show');
+        try { window.sessionStorage.setItem('sflipToastClosed', '1'); } catch (e) {}
+      });
+    }
+    toast.addEventListener('mouseenter', stop);
+    toast.addEventListener('mouseleave', function () {
+      if (!closed && !reduced && !timer) timer = window.setInterval(tick, 7000);
+    });
+
+    paint(0);
+    window.setTimeout(start, 2400);
+  }
+
 })();
