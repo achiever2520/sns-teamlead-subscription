@@ -61,8 +61,8 @@ projects/sflip-teamlead/
 
 ## 배포
 
-- 저장소: `achiever2520/sns-teamlead-sucscription` (`main`, `gh-pages`)
-- 주소: https://achiever2520.github.io/sns-teamlead-sucscription/
+- 저장소: `achiever2520/sns-teamlead-subscription` (`main`, `gh-pages`)
+- 주소: https://achiever2520.github.io/sns-teamlead-subscription/
 - `.nojekyll` 포함. `index.html`·`edu.html`·`assets/`를 두 브랜치에 동일하게 올립니다.
 
 ## 참고
