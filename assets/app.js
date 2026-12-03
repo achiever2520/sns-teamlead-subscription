@@ -12,9 +12,25 @@
     var p = h > 0 ? Math.min(1, Math.max(0, window.scrollY / h)) : 0;
     bar.style.width = (p * 100).toFixed(2) + '%';
   }
+  var atBottom = false;
+  function revealRest() {
+    if (atBottom) return;
+    atBottom = true;
+    document.querySelectorAll('.rv:not(.in)').forEach(function (el, i) {
+      el.style.setProperty('--d', Math.min(i, 5) * 0.04 + 's');
+      el.classList.add('in');
+    });
+  }
+
+  function onScroll() {
+    paintProgress();
+    var doc = document.documentElement;
+    if (window.innerHeight + window.scrollY >= doc.scrollHeight - 4) revealRest();
+  }
+
   paintProgress();
-  window.addEventListener('scroll', paintProgress, { passive: true });
-  window.addEventListener('resize', paintProgress);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
 
   /* ---------- reveal on scroll ---------- */
   function stagger(el) {
@@ -52,6 +68,7 @@
         var r = el.getBoundingClientRect();
         if (r.top < window.innerHeight) el.classList.add('in');
       });
+      if (window.location.hash) revealRest();
     }, 700);
   }
 
