@@ -1905,6 +1905,7 @@ table.opt th,table.opt td{font-size:15px}
 }
 @media(max-width:640px){
   .br-d{display:none}
+  .dform-hd{flex-direction:column;align-items:flex-start;gap:7px}
   .dpanels{padding:10px}
   .drow{grid-template-columns:minmax(0,1fr);gap:4px;padding:11px 13px}
   .drow .k{font-size:12px;color:#7c5c2a}
