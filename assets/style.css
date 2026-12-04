@@ -1736,7 +1736,7 @@ table.opt th,table.opt td{font-size:15px}
 
 /* ---- shared form card ---- */
 .d1,.d2,.d3{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(14px,2vw,22px);align-items:start}
-.d2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.d2{grid-template-columns:minmax(0,1fr)}
 .d3{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
 .dform{background:#fff;border:1px solid rgba(11,18,32,.13);display:flex;flex-direction:column;min-width:0}
 .dform-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:13px 16px;border-bottom:1px solid rgba(11,18,32,.1);background:#fffdf9}
