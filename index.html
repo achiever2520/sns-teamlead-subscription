@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=4.0">
+<link rel="stylesheet" href="assets/style.css?v=4.1">
 </head>
 <body>
 
@@ -44,6 +44,7 @@
       <a href="#metric">매출 전환</a>
       <a href="#build">초기 구축</a>
       <a href="#team">전담 2인</a>
+      <a href="#demo">포털 체험</a>
       <a href="#tracks">요금제</a>
       <a href="#faq">FAQ</a>
     </div>
@@ -894,14 +895,297 @@
       <div><span class="n">02 · REVIEW</span><b>AI 1차 → 디렉터 확정</b><span class="d">제출 즉시 대표 노하우 기반 1차 피드백, 이어서 디렉터가 최종 컨펌합니다.</span></div>
       <div><span class="n">03 · REPORT</span><b>대표님께 주간 리포트</b><span class="d">참여율·과제 현황·개선 포인트가 매주 월요일 자동으로 정리됩니다.</span></div>
     </div>
+
+    <div class="portal-cta rv">
+      <p>설명보다 빠릅니다. 아래에서 직원이 쓰는 화면을 직접 눌러보세요.</p>
+      <a class="btn ghost-light" href="#demo">직원 실행 포털 직접 눌러보기 →</a>
+    </div>
   </div>
 </section>
 
-<!-- 11 anchor -->
+<!-- 11 demo -->
+<section class="sec demo-sec" id="demo">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div class="meta"><span class="no">11</span><span class="rule" aria-hidden="true"></span><span class="lbl">Hands-On · 직원 실행 포털</span></div>
+      <h2>말뿐인 매뉴얼이 아닙니다.<br>직원이 매일 출근해서 여는 <em>실제 포털</em>을<br class="br-m">직접 눌러보세요.</h2>
+      <p class="lead">도입 후 직원이 매일 쓰는 화면 그대로 네 가지를 준비했습니다. 과제가 채워지고, AI 1차 피드백이 돌아오고, 주간 보드가 체크되는 것까지 이 자리에서 확인하실 수 있습니다.</p>
+    </div>
+
+    <div class="demo rv" data-tabs aria-label="직원용 실행 포털 체험 화면">
+      <div class="demo-bar">
+        <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="url">app.s-flip.kr/workspace/hankyul-interior</span>
+        <span class="live">체험 모드 · 직접 눌러보세요</span>
+      </div>
+
+      <div class="demo-tabs" role="tablist" aria-label="포털 체험 네 가지 화면">
+        <button class="tab on" type="button" role="tab" id="dt-1" aria-controls="dp-1" aria-selected="true"><span class="n">01</span>주 5일 떡상분석</button>
+        <button class="tab" type="button" role="tab" id="dt-2" aria-controls="dp-2" aria-selected="false" tabindex="-1"><span class="n">02</span>월·목 기획본 + AI 피드백</button>
+        <button class="tab" type="button" role="tab" id="dt-3" aria-controls="dp-3" aria-selected="false" tabindex="-1"><span class="n">03</span>주간 실행 보드</button>
+        <button class="tab" type="button" role="tab" id="dt-4" aria-controls="dp-4" aria-selected="false" tabindex="-1"><span class="n">04</span>실전 부스터 자료집 9종</button>
+      </div>
+
+      <div class="dpanels">
+
+        <!-- 01 떡상분석 -->
+        <div class="tpanel on" id="dp-1" role="tabpanel" aria-labelledby="dt-1">
+          <div class="d1">
+            <div class="dform" aria-label="떡상분석 과제 양식 예시">
+              <div class="dform-hd">
+                <div><b>#05-떡상분석</b><span>12/03(화) · 콘텐츠 실무 김하늘</span></div>
+                <span class="dstate" id="dAnalyzeState">미제출</span>
+              </div>
+              <div class="drows">
+                <div class="drow"><span class="k">① 영상 링크 · 조회수</span><p class="v idle" data-f="0">아직 비어 있습니다. 아래 [샘플 자동 채우기]를 눌러보세요.</p></div>
+                <div class="drow"><span class="k">② 초반 3초 문구 · 장면</span><p class="v idle" data-f="1">—</p></div>
+                <div class="drow"><span class="k">③ 왜 뒷부분이 궁금해졌나</span><p class="v idle" data-f="2">—</p></div>
+                <div class="drow"><span class="k">④ 왜 터졌나</span><p class="v idle" data-f="3">—</p></div>
+                <div class="drow"><span class="k">⑤ 우리 회사 적용 포인트</span><p class="v idle" data-f="4">—</p></div>
+                <div class="drow"><span class="k">⑥ 우리 회사 카피</span><p class="v idle" data-f="5">—</p></div>
+              </div>
+              <div class="dform-ft">
+                <button class="btn sm red" type="button" id="dFill">샘플 자동 채우기</button>
+                <div class="dsamps" role="group" aria-label="샘플 사례 선택">
+                  <button type="button" class="dsamp on" data-samp="0" aria-pressed="true">정육 · 조회 43만</button>
+                  <button type="button" class="dsamp" data-samp="1" aria-pressed="false">와인 · 20만 → 56만</button>
+                </div>
+              </div>
+            </div>
+
+            <aside class="dside">
+              <span class="k">Why 6 blanks</span>
+              <h3>분석으로 끝나지 않게,<br>여섯 번째 칸을 둡니다.</h3>
+              <p>앞의 네 칸은 남의 영상을 뜯는 칸입니다. 다섯 번째에서 우리 회사로 옮기고, 여섯 번째에서 <b>이번 주에 바로 쓸 카피</b>로 끝냅니다.</p>
+              <ol class="dflow">
+                <li><b>①–④</b>왜 터졌는지 분해</li>
+                <li><b>⑤</b>우리 제품에 대입</li>
+                <li><b>⑥</b>카피로 출력</li>
+              </ol>
+              <p class="dside-note">주 5회 × 4주 = 20건. 남의 성공이 우리 회사 문장으로 쌓입니다. 채워진 양식은 그대로 촬영 대본의 재료가 됩니다.</p>
+            </aside>
+          </div>
+        </div>
+
+        <!-- 02 기획본 + AI 피드백 -->
+        <div class="tpanel" id="dp-2" role="tabpanel" aria-labelledby="dt-2">
+          <div class="d2">
+            <div class="dform" aria-label="기획본 예시">
+              <div class="dform-hd">
+                <div><b>#03-기획본</b><span>12/04(목) · (주)한결 인테리어 · 욕실 리모델링</span></div>
+                <span class="dstate">검토 전</span>
+              </div>
+              <div class="drows">
+                <div class="drow"><span class="k">기획 목표</span><p class="v">30~40대 아파트 리모델링 상담 문의 늘리기. 이번 주는 욕실 1건.</p></div>
+                <div class="drow"><span class="k">레퍼런스</span><p class="v">시공 전후를 같은 각도로 고정한 인테리어 릴스(조회 42만) — 저장이 붙은 구조.</p></div>
+                <div class="drow"><span class="k">초반 3초</span><p class="v">“안녕하세요, 한결 인테리어입니다. 오늘은 욕실 리모델링 과정을 보여드릴게요.”</p></div>
+                <div class="drow"><span class="k">대본</span><p class="v">현장 소개 → 자재 설명 → 시공 과정 → 완성 컷 → 상담 안내</p></div>
+                <div class="drow"><span class="k">CTA</span><p class="v">프로필 링크로 상담 신청</p></div>
+              </div>
+              <div class="dform-ft">
+                <button class="btn sm red" type="button" id="dAi">김사은 기준 AI 1차 피드백 받기</button>
+                <span class="dform-hint">1초면 돌아옵니다 · 눌러보세요</span>
+              </div>
+            </div>
+
+            <div class="dfeed" id="dFeed">
+              <div class="dfeed-idle" id="dFeedIdle">
+                <span class="ic" aria-hidden="true">AI</span>
+                <b>아직 피드백 전입니다.</b>
+                <p class="dfeed-tx">왼쪽 [김사은 기준 AI 1차 피드백 받기]를 누르면, 대표님 릴스 수천 건에서 뽑은 기준으로 <b>후킹 심리 진단 → 초반 3초 수정안 3가지 → 디렉터 최종 컨펌</b>까지 이어집니다.</p>
+              </div>
+
+              <div class="dload" id="dLoad" hidden>
+                <span class="spin" aria-hidden="true"></span>
+                <b>대표님 기준으로 진단하는 중…</b>
+                <p class="dfeed-tx" id="dLoadStep">후킹 심리 3축 측정 · 초반 3초 대조 · 업종 레퍼런스 대입</p>
+              </div>
+
+              <div class="dres" id="dRes" hidden>
+                <div class="aih"><span class="tag">AI 1차 피드백</span><span class="who">김사은 기준 · 8초</span></div>
+                <h4>정보는 충분한데, 3초에 “나와 상관있다”는 신호가 없습니다.</h4>
+                <div class="scores" aria-label="후킹 심리 진단 점수">
+                  <div class="s"><span>호기심 갭</span><div class="t"><i data-w="38"></i></div><b>38</b></div>
+                  <div class="s"><span>손실 회피</span><div class="t"><i data-w="22"></i></div><b>22</b></div>
+                  <div class="s"><span>권위</span><div class="t"><i data-w="61"></i></div><b>61</b></div>
+                </div>
+                <p class="diag">첫 문장이 인사와 회사 소개입니다. 시청자는 회사 이름을 궁금해하지 않습니다. 3초 안에 “우리 집에서 벌어지는 문제”를 보여줘야 이탈이 멈춥니다. 가장 강한 자산인 완성 컷이 맨 뒤에 있는 것도 손해입니다.</p>
+                <div class="dfixes">
+                  <div class="fix"><span class="n">수정안 1 · 결과 선공개</span><b>완성 컷을 1초에 먼저 겁니다.</b><p>“이 욕실, 3일 만에 이렇게 됩니다” + 비포/애프터 같은 각도. 결과를 먼저 보여주면 남은 20초가 ‘어떻게’를 보는 시간이 됩니다.</p></div>
+                  <div class="fix"><span class="n">수정안 2 · 손실 회피</span><b>“리모델링 후 후회하는 3가지”로 엽니다.</b><p>얻는 것보다 잃는 것이 먼저 움직입니다. 계약 전 확인해야 할 3가지를 짚고, 우리 시공 기준을 해법으로 붙입니다.</p></div>
+                  <div class="fix"><span class="n">수정안 3 · 타겟 명시</span><b>“24평 아파트 사는 분들만”으로 좁힙니다.</b><p>대상이 보이면 저장이 붙습니다. 저장은 알고리즘에 ‘나중에 볼 사람’ 신호로 남습니다.</p></div>
+                </div>
+                <div class="dirc" id="dDir" hidden>
+                  <div class="dirc-hd"><span class="tag">2차 최종 컨펌 · 전속 크리에이터 디렉터</span><span class="who">서지우 디렉터</span></div>
+                  <p>1번(결과 선공개)으로 확정합니다. 2번은 다음 주 시리즈로 나눠서 쓰고, 이번 주는 완성 컷 3개를 추가 촬영하세요. 수정본은 오늘 18:00까지 올려주세요.</p>
+                  <span class="stamp">컨펌 완료 · 수정본 제출 대기</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 03 주간 실행 보드 -->
+        <div class="tpanel" id="dp-3" role="tabpanel" aria-labelledby="dt-3">
+          <div class="d3">
+            <div class="dboard">
+              <div class="dboard-hd">
+                <div><b>주간 실행 보드</b><span>12/01–12/05 · 3주차 · 한결 인테리어 팀 3명</span></div>
+                <div class="dprog"><b id="dProgNum">0<i>/9</i></b><span>완료</span></div>
+              </div>
+              <div class="dbar"><i id="dProgBar"></i></div>
+              <div class="dweek">
+                <div class="dday">
+                  <div class="dday-hd"><b>MON</b><span>기획</span></div>
+                  <label class="ck"><input type="checkbox" data-g="plan"><span class="bx" aria-hidden="true"></span><span class="tx">기획본 1장 제출</span></label>
+                </div>
+                <div class="dday">
+                  <div class="dday-hd"><b>TUE</b><span>떡상분석</span></div>
+                  <label class="ck"><input type="checkbox" data-g="an"><span class="bx" aria-hidden="true"></span><span class="tx">떡상분석 ①</span></label>
+                  <label class="ck"><input type="checkbox" data-g="an"><span class="bx" aria-hidden="true"></span><span class="tx">떡상분석 ②</span></label>
+                </div>
+                <div class="dday">
+                  <div class="dday-hd"><b>WED</b><span>분석 · 촬영</span></div>
+                  <label class="ck"><input type="checkbox" data-g="an"><span class="bx" aria-hidden="true"></span><span class="tx">떡상분석 ③</span></label>
+                  <label class="ck"><input type="checkbox" data-g="prod"><span class="bx" aria-hidden="true"></span><span class="tx">촬영 1회 (욕실 현장)</span></label>
+                </div>
+                <div class="dday">
+                  <div class="dday-hd"><b>THU</b><span>분석 · 편집</span></div>
+                  <label class="ck"><input type="checkbox" data-g="an"><span class="bx" aria-hidden="true"></span><span class="tx">떡상분석 ④</span></label>
+                  <label class="ck"><input type="checkbox" data-g="prod"><span class="bx" aria-hidden="true"></span><span class="tx">편집 · 자막 1차</span></label>
+                </div>
+                <div class="dday">
+                  <div class="dday-hd"><b>FRI</b><span>피드백 · 업로드</span></div>
+                  <label class="ck"><input type="checkbox" data-g="an"><span class="bx" aria-hidden="true"></span><span class="tx">떡상분석 ⑤</span></label>
+                  <label class="ck"><input type="checkbox" data-g="prod"><span class="bx" aria-hidden="true"></span><span class="tx">디렉터 피드백 확인 → 업로드</span></label>
+                </div>
+              </div>
+              <p class="dboard-note">체크박스를 직접 눌러보세요. 오른쪽 대표자 리포트가 체크한 만큼 그대로 올라갑니다.</p>
+            </div>
+
+            <aside class="dreport" aria-label="대표자 주간 요약 리포트 미리보기">
+              <div class="dr-hd"><b>대표자 주간 요약</b><span>MON 09:00</span></div>
+              <p class="dr-sub">직원이 체크한 만큼 자동으로 정리돼 도착합니다. 열지 않아도 이번 주 실행이 보입니다.</p>
+              <div class="dr-kpis">
+                <div><span>이번 주 실행</span><b id="dRepNum">0/9</b><em>체크한 만큼 반영</em></div>
+                <div><span>참여율</span><b id="dRepRate">0%</b><em>팀 3명 기준</em></div>
+              </div>
+              <div class="dr-list">
+                <div class="r"><span>기획본 제출</span><b id="dRepPlan">0/1</b></div>
+                <div class="r"><span>떡상분석</span><b id="dRepAn">0/5</b></div>
+                <div class="r"><span>촬영 · 편집 · 업로드</span><b id="dRepProd">0/3</b></div>
+              </div>
+              <div class="dr-find"><b>이번 주 개선 포인트</b>· 첫 3초 카피 길이 축소<br>· 완성 컷 2개 추가 촬영</div>
+              <div class="dr-sent">월 09:00 자동 발송 · 대표님만 수신</div>
+            </aside>
+          </div>
+        </div>
+
+        <!-- 04 부스터 자료집 -->
+        <div class="tpanel" id="dp-4" role="tabpanel" aria-labelledby="dt-4">
+          <div class="dbg-top">
+            <p>도입 첫 4주에 함께 드리는 실행 자료집 9종입니다. 카드를 누르면 안에 든 핵심 목차와 체크리스트가 펼쳐집니다.</p>
+            <span class="dbg-count">기획 2 · 촬영/편집 3 · 업로드/성장 3 · 수익화 1</span>
+          </div>
+          <div class="dbg">
+            <div class="dbg-grp">
+              <div class="dbg-hd"><span class="n">A</span><b>기획</b><span>2종</span></div>
+              <div class="dbg-cards">
+                <details class="bgc">
+                  <summary><span class="no">01</span><span class="tt">구매 이유 진단 워크시트</span><span class="more" aria-hidden="true">+</span></summary>
+                  <div class="bd">
+                    <div class="toc"><b>핵심 목차</b><ul><li>리뷰·상담 기록에서 구매 이유 20개 뽑기</li><li>경쟁사와 갈리는 한 문장 찾기</li><li>타겟 1명 정의서</li><li>상품 사다리 3단 설계</li></ul></div>
+                    <div class="cl"><b>체크리스트</b><ul><li>구매 이유를 대표가 아니라 고객 말로 적었는가</li><li>한 문장이 15자 안에 들어가는가</li><li>그 문장이 프로필 첫 줄에 있는가</li></ul></div>
+                  </div>
+                </details>
+                <details class="bgc">
+                  <summary><span class="no">02</span><span class="tt">4주 콘텐츠 기획 캘린더</span><span class="more" aria-hidden="true">+</span></summary>
+                  <div class="bd">
+                    <div class="toc"><b>핵심 목차</b><ul><li>주제 4개와 주별 후킹 방향</li><li>촬영 가능일에서 역산한 일정</li><li>업로드 요일 고정 규칙</li><li>예비 주제 2개</li></ul></div>
+                    <div class="cl"><b>체크리스트</b><ul><li>한 주에 실제로 찍을 수 있는 분량인가</li><li>촬영일이 직원 캘린더에 잡혀 있는가</li><li>예비 주제 2개를 남겼는가</li></ul></div>
+                  </div>
+                </details>
+              </div>
+            </div>
+            <div class="dbg-grp">
+              <div class="dbg-hd"><span class="n">B</span><b>촬영 · 편집</b><span>3종</span></div>
+              <div class="dbg-cards">
+                <details class="bgc">
+                  <summary><span class="no">03</span><span class="tt">릴스 촬영 컷리스트 30</span><span class="more" aria-hidden="true">+</span></summary>
+                  <div class="bd">
+                    <div class="toc"><b>핵심 목차</b><ul><li>오프닝 3초 컷 3종</li><li>제품·현장 핵심 컷</li><li>비포애프터 같은 각도 촬영법</li><li>손·클로즈업·엔딩 컷</li></ul></div>
+                    <div class="cl"><b>체크리스트</b><ul><li>3초 안에 움직임이 있는가</li><li>비포와 애프터 각도가 같은가</li><li>자막 없이도 이해되는가</li></ul></div>
+                  </div>
+                </details>
+                <details class="bgc">
+                  <summary><span class="no">04</span><span class="tt">3초 후킹 대본 템플릿 20</span><span class="more" aria-hidden="true">+</span></summary>
+                  <div class="bd">
+                    <div class="toc"><b>핵심 목차</b><ul><li>결과 선공개 5종</li><li>손실 회피 5종</li><li>타겟 명시·의외성 5종</li><li>숫자·기간·질문형 5종</li></ul></div>
+                    <div class="cl"><b>체크리스트</b><ul><li>첫 문장이 인사가 아닌가</li><li>숫자나 기간이 들어갔는가</li><li>12자 안에서 한 번 끊었는가</li></ul></div>
+                  </div>
+                </details>
+                <details class="bgc">
+                  <summary><span class="no">05</span><span class="tt">편집 리듬 · 자막 · 커버 세팅 가이드</span><span class="more" aria-hidden="true">+</span></summary>
+                  <div class="bd">
+                    <div class="toc"><b>핵심 목차</b><ul><li>컷 길이 1.2~2초 리듬</li><li>자막 위치·크기·줄바꿈</li><li>커버 3초 규칙</li><li>BGM·볼륨·첫 프레임</li></ul></div>
+                    <div class="cl"><b>체크리스트</b><ul><li>무음으로 봐도 이해되는가</li><li>커버 글자가 8자 이내인가</li><li>자막이 얼굴을 가리지 않는가</li></ul></div>
+                  </div>
+                </details>
+              </div>
+            </div>
+            <div class="dbg-grp">
+              <div class="dbg-hd"><span class="n">C</span><b>업로드 · 성장</b><span>3종</span></div>
+              <div class="dbg-cards">
+                <details class="bgc">
+                  <summary><span class="no">06</span><span class="tt">업로드 체크리스트</span><span class="more" aria-hidden="true">+</span></summary>
+                  <div class="bd">
+                    <div class="toc"><b>핵심 목차</b><ul><li>캡션 첫 줄 규칙</li><li>해시태그 5개 조합</li><li>위치·협업 태그</li><li>고정 댓글과 업로드 시간</li></ul></div>
+                    <div class="cl"><b>체크리스트</b><ul><li>캡션 첫 줄이 후킹인가</li><li>프로필 링크가 살아 있는가</li><li>올린 뒤 3시간 안에 댓글을 봤는가</li></ul></div>
+                  </div>
+                </details>
+                <details class="bgc">
+                  <summary><span class="no">07</span><span class="tt">프로필 · 고정글 · 하이라이트 시트</span><span class="more" aria-hidden="true">+</span></summary>
+                  <div class="bd">
+                    <div class="toc"><b>핵심 목차</b><ul><li>이름 칸 검색 키워드</li><li>프로필 3줄 공식</li><li>고정글 3개 구성</li><li>하이라이트 3개와 링크 1개</li></ul></div>
+                    <div class="cl"><b>체크리스트</b><ul><li>이름에 업종 키워드가 있는가</li><li>첫 화면에서 무엇을 파는지 보이는가</li><li>고정글이 상담으로 이어지는가</li></ul></div>
+                  </div>
+                </details>
+                <details class="bgc">
+                  <summary><span class="no">08</span><span class="tt">댓글 · DM 응대 스크립트</span><span class="more" aria-hidden="true">+</span></summary>
+                  <div class="bd">
+                    <div class="toc"><b>핵심 목차</b><ul><li>가격 질문 응대</li><li>예약·상담 유도 3단</li><li>클레임 1차 응대</li><li>후기 요청·재방문</li></ul></div>
+                    <div class="cl"><b>체크리스트</b><ul><li>가격 대신 기준을 말하는가</li><li>답장 끝에 다음 행동이 있는가</li><li>24시간 안에 답했는가</li></ul></div>
+                  </div>
+                </details>
+              </div>
+            </div>
+            <div class="dbg-grp">
+              <div class="dbg-hd"><span class="n">D</span><b>수익화</b><span>1종</span></div>
+              <div class="dbg-cards">
+                <details class="bgc">
+                  <summary><span class="no">09</span><span class="tt">문의 → 입금 전환 퍼널 설계도</span><span class="more" aria-hidden="true">+</span></summary>
+                  <div class="bd">
+                    <div class="toc"><b>핵심 목차</b><ul><li>무료 → 입문 → 핵심 상품 사다리</li><li>상담 폼 질문 5개</li><li>안내 메시지 3종</li><li>결제 링크·계좌·후기 수집</li></ul></div>
+                    <div class="cl"><b>체크리스트</b><ul><li>첫 결제 단위가 부담 없는 금액인가</li><li>상담 없이도 결제할 수 있는가</li><li>입금 확인이 자동으로 도는가</li></ul></div>
+                  </div>
+                </details>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <p class="demo-note">체험용 화면입니다. 수치는 실제 B2B 사례이고, 분석 문장·회사명·직원명은 예시로 채운 샘플입니다. 도입 후에는 귀사 업종과 계정 기록으로 채워집니다.</p>
+  </div>
+</section>
+
+<!-- 12 anchor -->
 <section class="sec ink-sec anchor" id="anchor">
   <div class="wrap">
     <div class="sec-head rv">
-      <div class="meta"><span class="no">11</span><span class="rule" aria-hidden="true"></span><span class="lbl">The Anchor</span></div>
+      <div class="meta"><span class="no">12</span><span class="rule" aria-hidden="true"></span><span class="lbl">The Anchor</span></div>
       <h2>SNS 마케터 1명을 뽑으면,<br>월 얼마입니까.</h2>
       <p class="lead">채용 공고·면접·교육에만 반년. 그 사람이 나가면 그 반년도 같이 나갑니다. 그래서 늘 ‘대행사’가 아니라 <b>채용</b>과 비교합니다.</p>
     </div>
@@ -938,11 +1222,11 @@
   </div>
 </section>
 
-<!-- 12 tracks -->
+<!-- 13 tracks -->
 <section class="sec paper2" id="tracks">
   <div class="wrap">
     <div class="sec-head rv">
-      <div class="meta"><span class="no">12</span><span class="rule" aria-hidden="true"></span><span class="lbl">Tracks &amp; Pricing</span></div>
+      <div class="meta"><span class="no">13</span><span class="rule" aria-hidden="true"></span><span class="lbl">Tracks &amp; Pricing</span></div>
       <h2>직원 수가 아니라,<br>개입의 깊이로 과금합니다.</h2>
       <p class="lead">사람을 늘릴수록 비싸지는 구조가 아닙니다. 팀장이 얼마나 깊이 들어가는지로 트랙을 나눴습니다.</p>
     </div>
@@ -1078,11 +1362,11 @@
   </div>
 </section>
 
-<!-- 13 evidence -->
+<!-- 14 evidence -->
 <section class="sec" id="evidence">
   <div class="wrap">
     <div class="sec-head rv">
-      <div class="meta"><span class="no">13</span><span class="rule" aria-hidden="true"></span><span class="lbl">Evidence</span></div>
+      <div class="meta"><span class="no">14</span><span class="rule" aria-hidden="true"></span><span class="lbl">Evidence</span></div>
       <h2>말이 아니라,<br>남아 있는 기록으로.</h2>
       <p class="lead">매출이 나오기까지의 계정 성장 기록입니다. 같은 방식으로 만든 결과이며, 이름은 공개하지 않습니다.</p>
     </div>
@@ -1160,11 +1444,11 @@
   </div>
 </div>
 
-<!-- 14 FAQ -->
+<!-- 15 FAQ -->
 <section class="sec" id="faq">
   <div class="wrap">
     <div class="sec-head rv">
-      <div class="meta"><span class="no">14</span><span class="rule" aria-hidden="true"></span><span class="lbl">FAQ</span></div>
+      <div class="meta"><span class="no">15</span><span class="rule" aria-hidden="true"></span><span class="lbl">FAQ</span></div>
       <h2>자주 묻는 질문</h2>
     </div>
     <div class="faq rv">
@@ -1224,12 +1508,12 @@
   </div>
 </section>
 
-<!-- 15 contact -->
+<!-- 16 contact -->
 <section class="sec ink-sec" id="contact">
   <div class="wrap">
     <div class="contact-grid">
       <div class="contact-side rv">
-        <div class="meta" style="display:flex;align-items:center;gap:12px;margin-bottom:18px"><span class="no mono" style="color:var(--brass-2);font-size:13px;font-weight:700;letter-spacing:.14em">15</span><span style="width:34px;height:1px;background:var(--brass-2);opacity:.6"></span><span class="mono" style="font-size:12.5px;font-weight:700;color:#cbd5e1">Consultation</span></div>
+        <div class="meta" style="display:flex;align-items:center;gap:12px;margin-bottom:18px"><span class="no mono" style="color:var(--brass-2);font-size:13px;font-weight:700;letter-spacing:.14em">16</span><span style="width:34px;height:1px;background:var(--brass-2);opacity:.6"></span><span class="mono" style="font-size:12.5px;font-weight:700;color:#cbd5e1">Consultation</span></div>
         <h2>우리 회사에 팀장이<br>필요한지, 30분이면<br>판단하실 수 있습니다.</h2>
         <p class="lead">회사 상황과 계정 상태를 적어 주시면 맞는 트랙과 예상 견적을 정리해 연락드립니다. 상담은 무료입니다.</p>
         <div class="row"><span class="k">회신</span><span>영업일 기준 1일 이내 · 평일 10:00–19:00</span></div>
@@ -1323,6 +1607,6 @@
   <button class="x" type="button" id="proofToastClose" aria-label="성과 알림 닫기">×</button>
 </aside>
 
-<script src="assets/app.js?v=4.0"></script>
+<script src="assets/app.js?v=4.1"></script>
 </body>
 </html>
