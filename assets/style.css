@@ -1900,11 +1900,11 @@ table.opt th,table.opt td{font-size:15px}
 /* ---- responsive ---- */
 @media(max-width:1000px){
   .d1,.d2,.d3{grid-template-columns:minmax(0,1fr)}
-  .dside{order:-1}
   .dweek{grid-template-columns:repeat(3,minmax(0,1fr))}
   .demo-tabs .tab{flex:1 1 46%;justify-content:flex-start}
 }
 @media(max-width:640px){
+  .br-d{display:none}
   .dpanels{padding:10px}
   .drow{grid-template-columns:minmax(0,1fr);gap:4px;padding:11px 13px}
   .drow .k{font-size:12px;color:#7c5c2a}
