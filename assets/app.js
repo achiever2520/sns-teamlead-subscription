@@ -378,8 +378,6 @@
   var dRes = document.getElementById('dRes');
   var dDir = document.getElementById('dDir');
   var dLoadStep = document.getElementById('dLoadStep');
-  var dPlanState = document.getElementById('dPlanState');
-  var dAiHint = document.getElementById('dAiHint');
   var dTimers = [];
   var dSteps = [
     '후킹 심리 3축 측정 · 초반 3초 대조 · 업종 레퍼런스 대입',
@@ -413,8 +411,6 @@
       dAiBtn.textContent = '진단하는 중…';
     }
     if (dLoadStep) dLoadStep.textContent = dSteps[0];
-    if (dPlanState) { dPlanState.textContent = 'AI 진단 중'; dPlanState.classList.remove('done'); }
-    if (dAiHint) dAiHint.textContent = '대표님 릴스 기준으로 진단합니다';
     dTimers.push(window.setTimeout(function () { if (dLoadStep) dLoadStep.textContent = dSteps[1]; }, 380));
     dTimers.push(window.setTimeout(function () { if (dLoadStep) dLoadStep.textContent = dSteps[2]; }, 760));
     dTimers.push(window.setTimeout(function () {
@@ -425,14 +421,8 @@
         dAiBtn.disabled = false;
         dAiBtn.textContent = '다시 진단하기';
       }
-      if (dPlanState) { dPlanState.textContent = 'AI 1차 완료'; dPlanState.classList.add('done'); }
-      if (dAiHint) dAiHint.textContent = '매주 이 기준으로 1차 피드백이 돌아옵니다';
     }, 1050));
-    dTimers.push(window.setTimeout(function () {
-      if (dDir) dDir.hidden = false;
-      if (dPlanState) { dPlanState.textContent = '디렉터 컨펌 완료'; dPlanState.classList.add('done'); }
-      if (dAiHint) dAiHint.textContent = '제출 → AI 1차 → 디렉터 컨펌까지 완료';
-    }, 1950));
+    dTimers.push(window.setTimeout(function () { if (dDir) dDir.hidden = false; }, 1950));
   }
 
   if (dAiBtn) dAiBtn.addEventListener('click', dRunAi);

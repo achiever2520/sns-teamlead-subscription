@@ -1792,9 +1792,6 @@ table.opt th,table.opt td{font-size:15px}
 .aih .tag{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:#fff;background:#0b1220;padding:5px 9px}
 .aih .who{font-size:11.5px;color:#44506a}
 .dres h4{font-size:17.5px;line-height:1.45;font-weight:800;letter-spacing:-.02em;margin:0;color:#0b1220}
-.dtop{display:grid;gap:12px;align-items:start}
-@media(min-width:900px){.dtop{grid-template-columns:minmax(0,300px) minmax(0,1fr)}}
-.dtop .scores{align-content:start}
 .scores{display:grid;gap:9px;background:#fff;border:1px solid rgba(11,18,32,.13);padding:13px 14px}
 .scores .s{display:grid;grid-template-columns:76px minmax(0,1fr) 34px;gap:10px;align-items:center;font-size:12.5px;color:#27303f}
 .scores .t{height:7px;background:rgba(11,18,32,.1);overflow:hidden}
@@ -1802,7 +1799,6 @@ table.opt th,table.opt td{font-size:15px}
 .scores b{font-family:var(--mono);font-size:12px;text-align:right;color:#0b1220;font-weight:700}
 .dres .diag{margin:0;font-size:14px;line-height:1.7;color:#27303f;background:rgba(194,65,12,.05);border-left:3px solid #c2410c;padding:12px 14px}
 .dfixes{display:grid;gap:8px}
-@media(min-width:900px){.dfixes{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}}
 .fix{background:#fff;border:1px solid rgba(11,18,32,.13);padding:12px 14px}
 .fix .n{font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:#b3300a}
 .fix b{display:block;font-size:14.5px;font-weight:800;margin:4px 0;letter-spacing:-.015em;color:#0b1220}
