@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=4.1">
+<link rel="stylesheet" href="assets/style.css?v=4.2">
 </head>
 <body>
 
@@ -908,7 +908,7 @@
   <div class="wrap">
     <div class="sec-head rv">
       <div class="meta"><span class="no">11</span><span class="rule" aria-hidden="true"></span><span class="lbl">Hands-On · 직원 실행 포털</span></div>
-      <h2>말뿐인 매뉴얼이 아닙니다.<br>직원이 매일 출근해서 여는 <em>실제 포털</em>을<br class="br-m">직접 눌러보세요.</h2>
+      <h2>말뿐인 매뉴얼이 아닙니다.<br>직원이 매일 출근해서 여는 <em>실제 포털</em>을<br>직접 눌러보세요.</h2>
       <p class="lead">도입 후 직원이 매일 쓰는 화면 그대로 네 가지를 준비했습니다. 과제가 채워지고, AI 1차 피드백이 돌아오고, 주간 보드가 체크되는 것까지 이 자리에서 확인하실 수 있습니다.</p>
     </div>
 
@@ -973,7 +973,7 @@
             <div class="dform" aria-label="기획본 예시">
               <div class="dform-hd">
                 <div><b>#03-기획본</b><span>12/04(목) · (주)한결 인테리어 · 욕실 리모델링</span></div>
-                <span class="dstate">검토 전</span>
+                <span class="dstate" id="dPlanState">검토 전</span>
               </div>
               <div class="drows">
                 <div class="drow"><span class="k">기획 목표</span><p class="v">30~40대 아파트 리모델링 상담 문의 늘리기. 이번 주는 욕실 1건.</p></div>
@@ -984,7 +984,7 @@
               </div>
               <div class="dform-ft">
                 <button class="btn sm red" type="button" id="dAi">김사은 기준 AI 1차 피드백 받기</button>
-                <span class="dform-hint">1초면 돌아옵니다 · 눌러보세요</span>
+                <span class="dform-hint" id="dAiHint">1초면 돌아옵니다 · 눌러보세요</span>
               </div>
             </div>
 
@@ -1004,12 +1004,14 @@
               <div class="dres" id="dRes" hidden>
                 <div class="aih"><span class="tag">AI 1차 피드백</span><span class="who">김사은 기준 · 8초</span></div>
                 <h4>정보는 충분한데, 3초에 “나와 상관있다”는 신호가 없습니다.</h4>
-                <div class="scores" aria-label="후킹 심리 진단 점수">
-                  <div class="s"><span>호기심 갭</span><div class="t"><i data-w="38"></i></div><b>38</b></div>
-                  <div class="s"><span>손실 회피</span><div class="t"><i data-w="22"></i></div><b>22</b></div>
-                  <div class="s"><span>권위</span><div class="t"><i data-w="61"></i></div><b>61</b></div>
+                <div class="dtop">
+                  <div class="scores" aria-label="후킹 심리 진단 점수">
+                    <div class="s"><span>호기심 갭</span><div class="t"><i data-w="38"></i></div><b>38</b></div>
+                    <div class="s"><span>손실 회피</span><div class="t"><i data-w="22"></i></div><b>22</b></div>
+                    <div class="s"><span>권위</span><div class="t"><i data-w="61"></i></div><b>61</b></div>
+                  </div>
+                  <p class="diag">첫 문장이 인사와 회사 소개입니다. 시청자는 회사 이름을 궁금해하지 않습니다. 3초 안에 “우리 집에서 벌어지는 문제”를 보여줘야 이탈이 멈춥니다. 가장 강한 자산인 완성 컷이 맨 뒤에 있는 것도 손해입니다.</p>
                 </div>
-                <p class="diag">첫 문장이 인사와 회사 소개입니다. 시청자는 회사 이름을 궁금해하지 않습니다. 3초 안에 “우리 집에서 벌어지는 문제”를 보여줘야 이탈이 멈춥니다. 가장 강한 자산인 완성 컷이 맨 뒤에 있는 것도 손해입니다.</p>
                 <div class="dfixes">
                   <div class="fix"><span class="n">수정안 1 · 결과 선공개</span><b>완성 컷을 1초에 먼저 겁니다.</b><p>“이 욕실, 3일 만에 이렇게 됩니다” + 비포/애프터 같은 각도. 결과를 먼저 보여주면 남은 20초가 ‘어떻게’를 보는 시간이 됩니다.</p></div>
                   <div class="fix"><span class="n">수정안 2 · 손실 회피</span><b>“리모델링 후 후회하는 3가지”로 엽니다.</b><p>얻는 것보다 잃는 것이 먼저 움직입니다. 계약 전 확인해야 할 3가지를 짚고, 우리 시공 기준을 해법으로 붙입니다.</p></div>
@@ -1047,7 +1049,7 @@
                 <div class="dday">
                   <div class="dday-hd"><b>WED</b><span>분석 · 촬영</span></div>
                   <label class="ck"><input type="checkbox" data-g="an"><span class="bx" aria-hidden="true"></span><span class="tx">떡상분석 ③</span></label>
-                  <label class="ck"><input type="checkbox" data-g="prod"><span class="bx" aria-hidden="true"></span><span class="tx">촬영 1회 (욕실 현장)</span></label>
+                  <label class="ck"><input type="checkbox" data-g="prod"><span class="bx" aria-hidden="true"></span><span class="tx">촬영 1회</span></label>
                 </div>
                 <div class="dday">
                   <div class="dday-hd"><b>THU</b><span>분석 · 편집</span></div>
@@ -1057,7 +1059,7 @@
                 <div class="dday">
                   <div class="dday-hd"><b>FRI</b><span>피드백 · 업로드</span></div>
                   <label class="ck"><input type="checkbox" data-g="an"><span class="bx" aria-hidden="true"></span><span class="tx">떡상분석 ⑤</span></label>
-                  <label class="ck"><input type="checkbox" data-g="prod"><span class="bx" aria-hidden="true"></span><span class="tx">디렉터 피드백 확인 → 업로드</span></label>
+                  <label class="ck"><input type="checkbox" data-g="prod"><span class="bx" aria-hidden="true"></span><span class="tx">피드백 확인 → 업로드</span></label>
                 </div>
               </div>
               <p class="dboard-note">체크박스를 직접 눌러보세요. 오른쪽 대표자 리포트가 체크한 만큼 그대로 올라갑니다.</p>
@@ -1607,6 +1609,6 @@
   <button class="x" type="button" id="proofToastClose" aria-label="성과 알림 닫기">×</button>
 </aside>
 
-<script src="assets/app.js?v=4.1"></script>
+<script src="assets/app.js?v=4.2"></script>
 </body>
 </html>
