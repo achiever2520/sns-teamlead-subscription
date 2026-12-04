@@ -310,4 +310,174 @@
     window.setTimeout(start, 2400);
   }
 
+  /* ---------- demo: 떡상분석 샘플 ---------- */
+  var dSamples = [
+    {
+      f: [
+        '인스타 릴스 1건 · 7일 조회 43만 · 좋아요 400 · 댓글에 부위 문의',
+        '3초: 지방 결 따라 칼이 들어가는 클로즈업 + “이 부위, 이름 아세요?”',
+        '정답을 말하지 않고 부위 이름을 물었습니다. 아는 사람은 맞는지 확인하려고, 모르는 사람은 답을 알려고 끝까지 봅니다.',
+        '업종의 “보는 맛”(단면·손질)을 1초에 몰았고, 정답을 아는 사람이 댓글로 검증하며 참여가 붙었습니다. 저장·공유도 함께 올랐습니다.',
+        '우리 제품에서 눈으로 확인되는 결을 첫 1초에. 정답을 아는 사람은 댓글로, 모르는 사람은 저장으로 남게 합니다.',
+        '“이 마감재, 이름 아세요?” / “시공 전에 이 3가지만 확인하세요”'
+      ]
+    },
+    {
+      f: [
+        '인스타 릴스 1건 · 7일 조회 56만(교육 전 20만) · 같은 계정, 같은 사람',
+        '3초: 라벨을 가린 병 + “이 와인, 얼마짜리 같으세요?”',
+        '가격을 감춘 채 추측하게 만들었습니다. 정답을 확인하려는 마음이 시청을 끝까지 끌고 갑니다.',
+        '가격을 말하지 않는 동안 시청 지속이 확보됐고, 정답 공개 구간에서 댓글이 몰렸습니다. 대표가 직접 “고르는 기준”을 말해 권위가 붙었습니다.',
+        '가격·스펙을 먼저 말하지 않기. 대신 우리가 고르는 기준 3가지를 우리 말로 먼저 보여줍니다.',
+        '“이거 얼마짜리 같으세요?” / “가격보다 먼저 봐야 할 3가지”'
+      ]
+    }
+  ];
+  var dVals = document.querySelectorAll('#dp-1 .drow .v');
+  var dFillBtn = document.getElementById('dFill');
+  var dSampBtns = document.querySelectorAll('.dsamp');
+  var dStatePill = document.getElementById('dAnalyzeState');
+
+  function paintSample(i) {
+    var s = dSamples[i];
+    if (!s || !dVals.length) return;
+    Array.prototype.forEach.call(dSampBtns, function (b, j) {
+      var on = j === i;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    Array.prototype.forEach.call(dVals, function (el, j) {
+      el.classList.remove('idle', 'filled');
+      el.textContent = s.f[j] || '—';
+      el.style.animation = 'none';
+      void el.offsetWidth;
+      el.style.animation = '';
+      el.style.animationDelay = (j * 0.05).toFixed(2) + 's';
+      el.classList.add('filled');
+    });
+    if (dStatePill) {
+      dStatePill.textContent = '제출 완료 · 피드백 대기';
+      dStatePill.classList.add('done');
+    }
+  }
+
+  if (dFillBtn) {
+    dFillBtn.addEventListener('click', function () {
+      var on = Array.prototype.findIndex.call(dSampBtns, function (b) { return b.classList.contains('on'); });
+      paintSample(on < 0 ? 0 : on);
+    });
+  }
+  Array.prototype.forEach.call(dSampBtns, function (b, j) {
+    b.addEventListener('click', function () { paintSample(j); });
+  });
+
+  /* ---------- demo: AI 1차 피드백 시연 ---------- */
+  var dAiBtn = document.getElementById('dAi');
+  var dIdle = document.getElementById('dFeedIdle');
+  var dLoad = document.getElementById('dLoad');
+  var dRes = document.getElementById('dRes');
+  var dDir = document.getElementById('dDir');
+  var dLoadStep = document.getElementById('dLoadStep');
+  var dTimers = [];
+  var dSteps = [
+    '후킹 심리 3축 측정 · 초반 3초 대조 · 업종 레퍼런스 대입',
+    '대표님 릴스 기준으로 3초 카피 비교 중',
+    '디렉터 컨펌 형식으로 정리 중'
+  ];
+
+  function dClear() {
+    dTimers.forEach(function (t) { window.clearTimeout(t); });
+    dTimers = [];
+  }
+
+  function dBarIn() {
+    Array.prototype.forEach.call(document.querySelectorAll('#dRes .scores i'), function (el) {
+      el.style.width = '0%';
+      window.requestAnimationFrame(function () {
+        el.style.width = (el.getAttribute('data-w') || 0) + '%';
+      });
+    });
+  }
+
+  function dRunAi() {
+    if (!dRes) return;
+    dClear();
+    if (dIdle) dIdle.hidden = true;
+    dRes.hidden = true;
+    if (dDir) dDir.hidden = true;
+    if (dLoad) dLoad.hidden = false;
+    if (dAiBtn) {
+      dAiBtn.disabled = true;
+      dAiBtn.textContent = '진단하는 중…';
+    }
+    if (dLoadStep) dLoadStep.textContent = dSteps[0];
+    dTimers.push(window.setTimeout(function () { if (dLoadStep) dLoadStep.textContent = dSteps[1]; }, 380));
+    dTimers.push(window.setTimeout(function () { if (dLoadStep) dLoadStep.textContent = dSteps[2]; }, 760));
+    dTimers.push(window.setTimeout(function () {
+      if (dLoad) dLoad.hidden = true;
+      dRes.hidden = false;
+      dBarIn();
+      if (dAiBtn) {
+        dAiBtn.disabled = false;
+        dAiBtn.textContent = '다시 진단하기';
+      }
+    }, 1050));
+    dTimers.push(window.setTimeout(function () { if (dDir) dDir.hidden = false; }, 1950));
+  }
+
+  if (dAiBtn) dAiBtn.addEventListener('click', dRunAi);
+
+  /* ---------- demo: 주간 실행 보드 ---------- */
+  var dWeek = document.querySelector('.dweek');
+  if (dWeek) {
+    var dBoxes = Array.prototype.slice.call(dWeek.querySelectorAll('input[type=checkbox]'));
+    var dProgNum = document.getElementById('dProgNum');
+    var dProgBar = document.getElementById('dProgBar');
+    var dRepNum = document.getElementById('dRepNum');
+    var dRepRate = document.getElementById('dRepRate');
+    var dRep = {
+      plan: document.getElementById('dRepPlan'),
+      an: document.getElementById('dRepAn'),
+      prod: document.getElementById('dRepProd')
+    };
+
+    function dSync() {
+      var total = dBoxes.length;
+      var done = 0;
+      var got = { plan: 0, an: 0, prod: 0 };
+      var max = { plan: 0, an: 0, prod: 0 };
+
+      dBoxes.forEach(function (b) {
+        var k = b.getAttribute('data-g') || 'an';
+        max[k] = (max[k] || 0) + 1;
+        if (b.checked) { done += 1; got[k] = (got[k] || 0) + 1; }
+      });
+
+      if (dProgNum) dProgNum.innerHTML = done + '<i>/' + total + '</i>';
+      if (dProgBar) dProgBar.style.width = (total ? (done / total) * 100 : 0) + '%';
+      if (dRepNum) dRepNum.textContent = done + '/' + total;
+      if (dRepRate) dRepRate.textContent = (total ? Math.round((done / total) * 100) : 0) + '%';
+
+      Object.keys(dRep).forEach(function (k) {
+        var el = dRep[k];
+        if (!el) return;
+        el.textContent = got[k] + '/' + max[k];
+        el.classList.toggle('done', max[k] > 0 && got[k] === max[k]);
+      });
+    }
+
+    dBoxes.forEach(function (b) { b.addEventListener('change', dSync); });
+    dSync();
+  }
+
+  /* ---------- demo: 부스터 자료집 아코디언 ---------- */
+  document.querySelectorAll('.bgc').forEach(function (card) {
+    card.addEventListener('toggle', function () {
+      if (!card.open) return;
+      document.querySelectorAll('.bgc').forEach(function (other) {
+        if (other !== card) other.open = false;
+      });
+    });
+  });
+
 })();
