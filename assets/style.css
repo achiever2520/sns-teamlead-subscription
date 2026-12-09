@@ -347,8 +347,8 @@ table{border-collapse:collapse;width:100%}
 .pfeat .conv li{display:flex;justify-content:space-between;gap:20px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:13px}
 .pfeat .conv span{color:rgba(255,255,255,.4);font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;padding-top:2px}
 .pfeat .conv b{font-weight:600;color:#fff;text-align:right}
-.pfeat figure{border-radius:16px;overflow:hidden;background:#1a1a1e;border:1px solid rgba(255,255,255,.12)}
-.pfeat figure img{width:100%;height:100%;min-height:260px;max-height:360px;object-fit:cover;object-position:center}
+.pfeat figure{border-radius:16px;overflow:hidden;background:#141418;border:1px solid rgba(255,255,255,.12);align-self:center}
+.pfeat figure img{width:100%;height:auto;display:block}
 .pfeat figcaption{padding:10px 14px;font-size:11px;color:rgba(255,255,255,.4);border-top:1px solid rgba(255,255,255,.08);font-family:var(--mono)}
 
 .pcases{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:16px}
@@ -1341,3 +1341,23 @@ footer{background:var(--ink);color:#fff;border-top:1px solid rgba(255,255,255,.1
 .hero-proof b{display:block;margin-top:4px;font-size:19px;font-weight:800;letter-spacing:-0.03em;color:#fff}
 .hero-proof b i{font-style:normal;color:var(--acc);font-size:14px;margin:0 2px}
 .hero-proof .d{display:block;margin-top:2px;font-size:10.5px;color:rgba(255,255,255,.45)}
+
+/* ---------- mobile refinements ---------- */
+@media (max-width:900px){
+  .demo-tabs{-webkit-mask-image:linear-gradient(to right,#000 86%,rgba(0,0,0,.15) 100%);mask-image:linear-gradient(to right,#000 86%,rgba(0,0,0,.15) 100%)}
+  .cmp-wrap{position:relative}
+  .cmp-wrap::before{
+    content:'표를 좌우로 넘겨 비교하실 수 있습니다';display:block;padding:11px 16px;
+    font-family:var(--mono);font-size:10px;letter-spacing:.04em;color:var(--mut-2);
+    background:#FAFAF8;border-bottom:1px solid var(--line);
+  }
+}
+@media (max-width:640px){
+  .lb-mark{display:none}
+  .demo-tabs{display:grid;grid-template-columns:1fr 1fr;overflow:visible;-webkit-mask-image:none;mask-image:none}
+  .demo-tabs .tab{border-bottom:1px solid var(--line);padding:13px 14px;font-size:12.5px;border-right:1px solid var(--line)}
+  .demo-tabs .tab:nth-child(2n){border-right:0}
+  .demo-tabs .tab.on{border-bottom-color:var(--acc)}
+  .hero{padding-top:40px}
+  .pfeat figure img{min-height:200px;max-height:280px}
+}
