@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S-FLIP STUDIO · 인하우스 내재화 운영 포털</title>
+<meta name="description" content="에스플립 B2B 'SNS 팀장 구독' 고객사 실행 포털 — 주간 루틴 보드, 주차별 강의와 퀴즈 게이트, 과제 AI 피드백, 콘텐츠 성과·매출 대시보드, 전속 크리에이터 멀티 회사 전환.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0A0A0C">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="portal.css?v=1.0">
+</head>
+<body>
+
+<!-- ================= STUDIO BAR ================= -->
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="../" aria-label="에스플립 B2B 랜딩으로">
+      <span class="wm">S<i>·</i>FLIP</span>
+      <span class="studio-tag">STUDIO</span>
+    </a>
+
+    <div class="roles" id="roles" role="tablist" aria-label="역할 전환"></div>
+
+    <div class="bar-right">
+      <div class="scope hide" id="scope"></div>
+      <button class="bell" id="bell" type="button" data-act="openDrawer" aria-label="대표 알림"></button>
+      <div class="who" id="who"></div>
+    </div>
+  </div>
+</header>
+
+<!-- ================= SHELL ================= -->
+<div class="shell">
+  <aside class="side" aria-label="워크스페이스 메뉴">
+    <div id="sideNav"></div>
+    <div class="side-foot" id="sideFoot"></div>
+  </aside>
+  <main class="main" id="main"></main>
+</div>
+
+<footer class="foot">
+  <span>S-FLIP · SNS 팀장 구독 실행 포털 v1.0</span>
+  <span class="badge-demo">DEMO DATA</span>
+  <span>실제 고객사 정보가 아닌 시연용 데이터입니다</span>
+  <span style="margin-left:auto">© 2026 S-FLIP · 김사은</span>
+</footer>
+
+<div id="modalRoot"></div>
+<div id="drawerRoot"></div>
+<div class="toasts" id="toastRoot" aria-live="polite"></div>
+
+<script src="portal.js?v=1.0"></script>
+</body>
+</html>
