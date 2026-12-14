@@ -3,53 +3,60 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>S-FLIP · B2B 1:1 컨설팅 관리 포털</title>
-<meta name="description" content="에스플립 B2B 1:1 컨설팅 관리 포털 — 수강생은 주차별 강의·컨설팅 요약·과제 제출·콘텐츠 대시보드를, 관리자는 D-1 알림·5분 브리핑·수강생 DB·월간 성장 리포트를 한 화면에서 봅니다.">
+<title>S·FLIP 1:1 컨설팅 포털</title>
+<meta name="description" content="에스플립 1:1 컨설팅 포털 — 수강생은 이번 주 강의·과제·컨설팅 요약·콘텐츠 현황을, 관리자는 5분 브리핑·수강생 DB·월간 리포트·발송 센터를 한 화면에서 봅니다.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0A0A0C">
+<meta name="theme-color" content="#FFFFFF">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="consulting.css?v=1.0">
+<link rel="stylesheet" href="consulting.css?v=2.0">
 </head>
 <body>
 
 <a class="skip" href="#main">본문으로 건너뛰기</a>
 
-<header class="bar">
-  <div class="bar-in">
-    <a class="brand" href="../" aria-label="에스플립 B2B 랜딩으로">
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../" aria-label="에스플립 B2B 사이트로">
       <span class="wm">S<i>·</i>FLIP</span>
-      <span class="studio-tag">1:1 CONSULTING</span>
+      <span class="brand-t">
+        <b>1:1 컨설팅 포털</b>
+        <span>SNS 팀장 구독 · 수강생/관리자 실행 대시보드</span>
+      </span>
     </a>
-
-    <div class="roles" role="tablist" aria-label="화면 전환">
-      <button type="button" class="role on" role="tab" aria-selected="true" data-view="student" id="roleStudent">👤 수강생 뷰</button>
-      <button type="button" class="role" role="tab" aria-selected="false" data-view="admin" id="roleAdmin">👑 관리자 뷰 <b>김사은</b></button>
-    </div>
-
-    <div class="bar-right">
-      <span class="live-dot">DEMO</span>
-      <button type="button" class="ghost" id="resetBtn" title="데모 데이터를 처음 상태로">데모 초기화</button>
-      <div class="who" id="who"></div>
+    <div class="seg" role="tablist" aria-label="화면 전환">
+      <button type="button" role="tab" aria-selected="true" data-view="student" id="roleStudent">수강생 화면</button>
+      <button type="button" role="tab" aria-selected="false" data-view="admin" id="roleAdmin">관리자 화면</button>
     </div>
   </div>
+  <nav class="nav" aria-label="섹션">
+    <div class="nav-in" id="nav"></div>
+  </nav>
 </header>
 
-<main class="wrap main" id="main"></main>
+<main class="page" id="main"></main>
 
 <footer class="foot">
-  <span>S-FLIP · B2B 1:1 컨설팅 관리 포털 v1.0</span>
-  <span class="badge-demo">DEMO DATA</span>
-  <span>실제 수강생 정보가 아닌 시연용 데이터입니다 · 입력값은 이 브라우저에만 저장됩니다</span>
-  <span style="margin-left:auto">© 2026 S-FLIP · 김사은</span>
+  <span>S·FLIP · B2B 1:1 컨설팅 포털 v2.0</span>
+  <span class="dot"></span>
+  <span>데모 데이터 · 입력값은 이 브라우저에만 저장됩니다</span>
+  <button type="button" class="link" id="resetBtn">데모 초기화</button>
+  <span class="foot-r">© 2026 S-FLIP · 김사은</span>
 </footer>
+
+<div class="mask" id="mask" hidden></div>
+<aside class="drawer" id="drawer" aria-hidden="true" aria-label="상세 패널" role="dialog" aria-modal="true">
+  <div class="drawer-h">
+    <b id="drawerTitle">상세</b>
+    <button type="button" class="x" id="drawerClose" aria-label="닫기">✕</button>
+  </div>
+  <div class="drawer-b" id="drawerBody"></div>
+</aside>
 
 <div class="toasts" id="toastRoot" aria-live="polite" aria-atomic="false"></div>
 
-<script src="data.js?v=1.0"></script>
-<script src="app.js?v=1.0"></script>
+<script src="data.js?v=2.0"></script>
+<script src="app.js?v=2.0"></script>
 </body>
 </html>
