@@ -72,7 +72,7 @@ function assignRate(s){
 function attendance(s){
   const a = s.attend || { held: 0, attended: 0, logs: [] };
   const held = a.held || 0;
-  return { held, attended: a.attended || 0, pct: held ? Math.round((a.attended / held) * 100) : 100, logs: a.logs || [] };
+  return { held, attended: a.attended || 0, pct: held ? Math.round((a.attended / held) * 100) : 100, logs: a.logs || [], markedWeek: a.markedWeek || 0 };
 }
 function compliance(s){
   const cw = curWeek(s);
@@ -265,7 +265,7 @@ function studentHTML(){
       ? `<div class="d1 warn">
          <div class="d1-ic">!</div>
          <div class="d1-t"><b>내일 컨설팅 진행 전까지 오늘 밤 자정 전 과제 제출을 완료해 주세요</b>
-           <p>${nc.date.getMonth()+1}/${nc.date.getDate()}(${WD_KO[nc.date.getDay()]}) ${s.consult.time} · ${cw}주차 「${esc(cur.title)}」 · 마감까지 <b id="cdInline">--:--:--</b></p></div>
+           <p>${nc.date.getMonth()+1}/${nc.date.getDate()}(${WD_KO[nc.date.getDay()]}) ${s.consult.time} · ${cw}주차 「${esc(cur.title)}」 · 마감까지 <b id="cdInline" data-until="${atTime(addDays(today0(), 1), '00:00').toISOString()}">--:--:--</b></p></div>
          <div class="d1-act"><button class="btn btn-acc btn-sm" data-act="jumpWeek" data-week="${cw}">과제 제출하기</button></div>
        </div>`
       : `<div class="d1 idle">
@@ -305,8 +305,8 @@ function studentHTML(){
           <div class="next-when">${nc.date.getMonth()+1}/${nc.date.getDate()}(${WD_KO[nc.date.getDay()]}) ${s.consult.time}
             <span class="dday">${ddayLabel(nc.dday)}</span></div>
           <div class="next-meta"><span>${nc.week}주차 · ${esc(CURRICULUM[Math.min(nc.week, 12)-1].title)}</span><span>60분 · 줌</span></div>
-          <div class="cd-wrap"><span>${cwAssign ? '제출 완료 · 마감' : '과제 제출 마감까지'}</span>
-            <span class="cd" id="cdText">--:--:--</span></div>
+          <div class="cd-wrap"><span>${nc.dday === 0 ? '컨설팅 시작까지' : (cwAssign ? '제출 완료 · 마감' : '과제 제출 마감까지')}</span>
+            <span class="cd" id="cdText" data-until="${(nc.dday === 0 ? atTime(nc.date, s.consult.time) : atTime(addDays(today0(), 1), '00:00')).toISOString()}">--:--:--</span></div>
         </div>
         <div class="next-box" style="padding:12px 14px">
           <div class="next-lb">이번 주 한 줄</div>
@@ -746,6 +746,7 @@ function briefHTML(briefId){
         <span class="bf-i">수익 동선 <b>${revenueBadges(s, true)}</b></span>
         <span class="bf-i">단톡방 <b>${s.chat.on ? `있음 · ${s.chat.members}명` : '없음'}</b></span>
         <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn btn-sm ${attendance(s).markedWeek === cw ? 'btn-ok' : ''}" data-act="attend" data-sid="${s.id}" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff">${attendance(s).markedWeek === cw ? `✓ ${cw}주차 출석 완료` : '✓ 출석 체크'}</button>
           <button class="btn btn-sm" data-act="remindOne" data-sid="${s.id}" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff">📮 과제 독촉</button>
           <button class="btn btn-sm btn-acc" data-act="focusUpload">🎙 요약 업로드</button>
         </div>
@@ -1160,7 +1161,7 @@ function sendCenterHTML(d1){
               <span class="cl-t"><b>${esc(c.subject)}</b><span>${esc(c.preview.slice(0, 48))}…</span></span>
               <span class="mono cl-o" style="font-size:10.5px" title="${esc(c.sent)}">${esc(fmtSent(c.sent))}</span>
               <span class="mono" style="font-size:11px">${c.open ? c.open + '%' : '—'}</span>
-              <span>${c.open ? '<span class="chip ok">발송 완료</span>' : '<span class="chip warn">예약</span>'}</span>
+              <span>${c.open ? '<span class="chip ok">발송 완료</span>' : (S.admin.columnScheduled ? '<span class="chip ok">예약 완료 ✓</span>' : '<span class="chip warn">예약</span>')}</span>
             </div>`).join('')}
         </div>
         <div class="card-b" style="border-top:1px solid var(--line)">
@@ -1226,7 +1227,8 @@ function startCountdown(){
   if (!els.length) return;
   const tick = () => {
     const now = new Date();
-    const end = new Date(now); end.setHours(24, 0, 0, 0);
+    const until = els[0].dataset.until ? new Date(els[0].dataset.until) : null;
+    const end = until || (() => { const d = new Date(now); d.setHours(24, 0, 0, 0); return d; })();
     const diff = Math.max(0, end - now);
     const h = Math.floor(diff / 3600000), m = Math.floor((diff % 3600000) / 60000), s = Math.floor((diff % 60000) / 1000);
     const txt = `${p2(h)}:${p2(m)}:${p2(s)}`;
@@ -1381,6 +1383,18 @@ document.addEventListener('click', (e) => {
       return;
     }
     case 'timerStart': startBriefTimer(); toast('5분 타이머 시작', '첫 5분 브리핑에만 집중하세요'); return;
+    case 'attend': {
+      const s = student(t.dataset.sid), cw = curWeek(s);
+      if (s.attend.markedWeek === cw){
+        toast('이미 출석 처리된 주차입니다', `${cw}주차 · 출석 ${s.attend.attended}/${s.attend.held}`, 'acc'); return;
+      }
+      s.attend.held = (s.attend.held || 0) + 1;
+      s.attend.attended = (s.attend.attended || 0) + 1;
+      s.attend.markedWeek = cw;
+      save(); render();
+      toast(`${s.name} 님 ${cw}주차 출석 체크`, `출석률 ${attendance(s).pct}% (${s.attend.attended}/${s.attend.held}) · 수강생 화면에도 반영`);
+      return;
+    }
 
     case 'month': {
       S.admin.month = t.dataset.m; save(); render();
