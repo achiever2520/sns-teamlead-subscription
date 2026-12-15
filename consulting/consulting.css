@@ -198,6 +198,94 @@ a{color:inherit;text-decoration:none}
 .pw{display:flex;align-items:center;gap:8px;min-width:0}
 .pw span{font-size:10.5px;color:var(--i3);white-space:nowrap;font-variant-numeric:tabular-nums}
 
+/* ---------------- 회차 타임라인 + 셀프 회고 ---------------- */
+.sess{padding:0 0 2px}
+.sess-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:13px 16px 8px}
+.sess-h{min-width:0}
+.sess-total{display:flex;align-items:baseline;gap:5px;margin-top:5px;flex-wrap:wrap}
+.sess-total b{font-size:16px;font-weight:700;letter-spacing:-.035em;line-height:1.3}
+.sess-total span{font-size:11.5px;color:var(--i3)}
+.sess-total .cur-n{color:var(--ink);font-weight:700}
+.sess-meta{display:flex;flex-direction:column;align-items:flex-end;gap:7px;flex:0 0 auto}
+.sess-bar{display:flex;align-items:center;gap:7px;width:190px}
+.sess-bar > span{font-size:10.5px;color:var(--i3);font-variant-numeric:tabular-nums;width:28px;text-align:right}
+.sess-bar .pbar{flex:1}
+.steps{display:flex;padding:2px 10px 0;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity}
+.steps::-webkit-scrollbar{display:none}
+.step{position:relative;flex:1 0 72px;scroll-snap-align:start;border:0;background:none;border-radius:8px;padding:10px 2px 11px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.step::before{content:"";position:absolute;left:0;right:0;top:21px;height:1px;background:var(--ln)}
+.step.done::before{background:#CDD4DE}
+.step:first-child::before{left:50%}
+.step:last-child::before{right:50%}
+.step:hover{background:#FAFBFC}
+.step.on{background:#FBFCFD;box-shadow:inset 0 0 0 1px var(--ln)}
+.step:focus-visible{outline:2px solid #C7D2E0;outline-offset:1px}
+.s-dot{position:relative;z-index:1;width:22px;height:22px;border-radius:50%;border:1px solid var(--ln);background:#fff;display:grid;place-items:center;font-family:var(--mono);font-size:9.5px;font-weight:600;line-height:1;color:var(--i3)}
+.step.done .s-dot{background:var(--ink);border-color:var(--ink);color:#fff;font-size:11px}
+.step.cur .s-dot{border:1.5px solid var(--acc);background:#FFF7F4;color:var(--acc);box-shadow:0 0 0 3px #FFF9F7}
+.step.late .s-dot{border-color:#E7CAC1;color:var(--acc);background:#FFF9F7}
+.s-n{font-size:10px;color:var(--i3);line-height:1.35;white-space:nowrap}
+.step.done .s-n{color:var(--i2)}
+.step.cur .s-n,.step.on .s-n{color:var(--ink);font-weight:600}
+.s-d{font-size:9.5px;color:var(--i4);line-height:1.3;white-space:nowrap;font-variant-numeric:tabular-nums}
+.step.cur .s-d{color:var(--acc)}
+.sess-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);border-top:1px solid var(--ln2);margin-top:11px}
+.sess-body > div{padding:13px 16px 15px;border-right:1px solid var(--ln2);min-width:0}
+.sess-body > div:last-child{border-right:0}
+.sess-rh{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:2px}
+.sess-rh h4{font-size:12px;font-weight:600}
+.sess-rh .hint-t{font-size:10px;color:var(--i3);margin-left:auto}
+.sess-sub{font-size:10.5px;color:var(--i3);margin-bottom:8px}
+.cslist li{position:relative;padding:0 0 0 11px;font-size:11.5px;color:var(--i2);line-height:1.6;margin-bottom:3px}
+.cslist li::before{content:"";position:absolute;left:0;top:8px;width:3px;height:3px;border-radius:50%;background:var(--i4)}
+.rf-src{font-size:10px;color:var(--i4);margin-top:5px}
+.sess-chk{margin-top:11px;border-top:1px solid var(--ln2);padding-top:9px}
+.sch-h{display:flex;align-items:center;justify-content:space-between;font-size:10px;color:var(--i3);margin-bottom:5px}
+.sch-h span{font-variant-numeric:tabular-nums}
+.sess-chk li{display:flex;align-items:flex-start;gap:6px;font-size:11px;color:var(--i3);line-height:1.5;padding:1.5px 0}
+.sess-chk li i{width:11px;height:11px;border:1px solid #D3D9E1;border-radius:3px;flex:0 0 auto;margin-top:2px;background:#fff;position:relative}
+.sess-chk li.on{color:var(--i2)}
+.sess-chk li.on i{background:var(--ink);border-color:var(--ink)}
+.sess-chk li.on i::after{content:"";position:absolute;left:3px;top:0;width:3px;height:6px;border:solid #fff;border-width:0 1.4px 1.4px 0;transform:rotate(45deg)}
+.sess-foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:11px;font-size:10.5px;color:var(--i3)}
+.sess-foot b{color:var(--ink);font-weight:600}
+.link-btn{border:0;background:none;color:var(--i2);text-decoration:underline;text-underline-offset:2px;padding:0;height:auto;font-size:10.5px}
+.link-btn:hover{background:none;color:var(--ink)}
+.rf{display:flex;flex-direction:column;gap:6px}
+.rf-l{display:block}
+.rf-l .rl{display:block;font-size:10.5px;color:var(--i2);font-weight:500;margin-bottom:3px}
+.rf .rf-ta{min-height:44px;height:44px;font-size:11.5px;padding:6px 8px;line-height:1.5;resize:vertical}
+.rf-foot{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.rf-hint{font-size:10px;color:var(--i4)}
+.rf .rf-memo{margin-top:6px;height:30px;font-size:11px;padding:3px 8px}
+.btn[disabled]{opacity:.45;cursor:default}
+.btn[disabled]:hover{background:var(--sf);border-color:var(--ln)}
+.btn-dark[disabled]:hover{background:var(--ink);border-color:var(--ink)}
+
+/* 관리자 · 회고 · 회차 관리 */
+.rlist li{display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--ln2);font-size:11.5px;color:var(--i2)}
+.rlist li:last-child{border-bottom:0}
+.rlist .rl{font-size:9.5px;color:var(--i3);border:1px solid var(--ln);border-radius:4px;padding:0 5px;height:17px;line-height:15px;flex:0 0 auto;letter-spacing:0;white-space:nowrap;margin-top:1px}
+.rlist .rv{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+.sman-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.sman-n{font-family:var(--mono);font-size:10.5px;color:var(--i3);flex:0 0 auto}
+.sman-row .inp{flex:1 1 120px;max-width:178px;width:auto;height:30px;font-size:11.5px;padding:4px 8px}
+.sman-prev{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:7px;font-size:10.5px;color:var(--i3)}
+.wcell.dn{background:var(--ink);border-color:var(--ink);color:#fff}
+.wcell.td{background:#FFF7F4;border-color:#F3DCD4;color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.recobox{border:1px solid var(--ln2);border-radius:7px;padding:8px 10px;background:#FCFCFD}
+.recobox + .recobox{margin-top:7px}
+.reb-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:3px}
+.reb-h b{font-size:11px;font-weight:600}
+.reb-h span{font-size:9.5px;color:var(--i4)}
+.srows{max-height:none}
+.srow{display:grid;grid-template-columns:44px minmax(0,1fr) 52px;gap:6px;align-items:center;padding:3px 0;border-bottom:1px solid var(--ln2)}
+.srow:last-child{border-bottom:0}
+.srow .sn{font-family:var(--mono);font-size:9.5px;color:var(--i3)}
+.srow .inp{height:25px;font-size:10.5px;padding:1px 6px}
+.srow button{border:1px solid var(--ln);background:#fff;border-radius:5px;font-size:9.5px;color:var(--i3);height:23px;padding:0 4px}
+.srow button.on{background:var(--ok-bg);border-color:var(--ok-ln);color:var(--ok);font-weight:600}
+
 /* ---------------- room (강의실) ----------------- */
 .wlist{background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);overflow:hidden}
 .wrow{border-bottom:1px solid var(--ln2)}
@@ -478,6 +566,16 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
   .foot{padding:0 16px 32px}
   .hero{flex-direction:column;gap:12px}
   .hero-r{align-items:flex-start;flex-direction:row;flex-wrap:wrap;width:100%}
+  .sess-top{flex-direction:column;gap:9px;padding:12px 14px 6px}
+  .sess-meta{align-items:flex-start;width:100%}
+  .sess-meta .row{justify-content:flex-start !important}
+  .sess-bar{width:100%}
+  .sess-bar > span{text-align:left}
+  .sess-body{grid-template-columns:1fr}
+  .sess-body > div{border-right:0;border-bottom:1px solid var(--ln2);padding:12px 14px 14px}
+  .sess-body > div:last-child{border-bottom:0}
+  .steps{padding:2px 6px 0}
+  .step{flex:1 0 66px}
   .room{grid-template-columns:1fr}
   .side{position:static}
   .g3{grid-template-columns:1fr}
@@ -531,6 +629,8 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
 
   .seg button{padding:6px 9px;font-size:11px}
   .nav button{padding:10px 9px;font-size:12px}
+  .step{flex:1 0 62px}
+  .sess-total b{font-size:15px}
 }
 
 /* ---------------- print ---------------- */

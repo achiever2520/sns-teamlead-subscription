@@ -37,7 +37,8 @@ function ic(name, cls){ return `<svg class="icon ${cls || ''}" viewBox="0 0 20 2
 
 /* ---------------- 날짜 ---------------- */
 function weekStart(s, n){ return addDays(parseYmd(s.start), 7 * (n - 1)); }
-function curWeek(s){
+/* 시작일 기준 주차 (날짜만 보고 계산) */
+function dateWeek(s){
   const diff = Math.floor((today0() - parseYmd(s.start)) / DAY_MS);
   return Math.max(1, Math.min(TOTAL_WEEKS, Math.floor(diff / 7) + 1));
 }
@@ -46,10 +47,36 @@ function consultDateOf(s, n){
   const off = (s.consult.dow - ws.getDay() + 7) % 7;
   return addDays(ws, off);
 }
+
+/* ---------------- 회차(세션) 타임라인 ----------------
+   · 기본값: 날짜 기준으로 지난 회차는 완료, 이번 회차가 진행 중
+   · 관리자가 회차를 완료 처리하거나 날짜를 바꾸면 s.sessions에 남고 그 값이 우선합니다. */
+function buildSessions(s){
+  const dw = dateWeek(s);
+  const stored = Array.isArray(s.sessions) ? s.sessions : [];
+  const out = [];
+  for (let n = 1; n <= TOTAL_WEEKS; n++){
+    const keep = stored.find(x => x && Number(x.n) === n) || {};
+    out.push({
+      n,
+      date: /^\d{4}-\d{2}-\d{2}$/.test(String(keep.date || '')) ? keep.date : ymd(consultDateOf(s, n)),
+      done: keep.done === undefined ? n < dw : !!keep.done,
+      doneAt: keep.doneAt || null
+    });
+  }
+  return out;
+}
+function sessDate(s, n){ const arr = buildSessions(s); return parseYmd((arr[n - 1] || arr[0]).date); }
+function curSess(s){
+  const open = buildSessions(s).find(x => !x.done);
+  return open ? open.n : TOTAL_WEEKS;
+}
+function allSessionsDone(s){ return buildSessions(s).every(x => x.done); }
+function curWeek(s){ return Math.max(dateWeek(s), curSess(s)); }
 function nextConsult(s){
-  const t = today0(), cw = curWeek(s);
-  const cands = [];
-  for (let n = Math.max(1, cw - 1); n <= TOTAL_WEEKS; n++) cands.push({ week: n, date: consultDateOf(s, n) });
+  const t = today0(), ss = buildSessions(s);
+  const open = ss.filter(x => !x.done);
+  const cands = (open.length ? open : ss).map(x => ({ week: x.n, date: parseYmd(x.date) }));
   const pick = cands.find(c => c.date >= t) || cands[cands.length - 1];
   return { week: pick.week, date: pick.date, dday: Math.round((pick.date - t) / DAY_MS) };
 }
@@ -95,7 +122,7 @@ function compliance(s){
   for (let n = 1; n <= held; n++){
     const w = s.weeks[n-1];
     if (!w.assign) continue;
-    const deadline = atTime(consultDateOf(s, n), '00:00');
+    const deadline = atTime(sessDate(s, n), '00:00');
     const at = new Date(w.assign.at);
     if (at <= deadline) ok++; else late.push(n);
   }
@@ -111,10 +138,10 @@ function buildWeeks(s){
     let cs = null;
     if (n < cw){
       chk = [true, true, true, true];
-      const base = atTime(consultDateOf(s, n), '00:00');
+      const base = atTime(sessDate(s, n), '00:00');
       const submitAt = lateWeeks.includes(n) ? addDays(base, 0.4) : addDays(base, -0.14);
       assign = { kind: 'link', value: `https://www.notion.so/${escapeless(s.handle)}/w${n}`, at: submitAt.toISOString() };
-      const cd = atTime(consultDateOf(s, n), s.consult.time);
+      const cd = atTime(sessDate(s, n), s.consult.time);
       cs = { at: cd.toISOString(), text: CURRICULUM[n-1].cs.slice(), auto: true };
     } else if (n === cw){
       chk = [true, true, false, false];
@@ -150,7 +177,7 @@ function seedState(){
   });
   const jiwoo = students.find(x => x.id === 's4');
   if (jiwoo){
-    jiwoo.weeks[1].assign.at = addDays(atTime(consultDateOf(jiwoo, 2), '00:00'), 0.42).toISOString();
+    jiwoo.weeks[1].assign.at = addDays(atTime(sessDate(jiwoo, 2), '00:00'), 0.42).toISOString();
     jiwoo.weeks[1].late = true;
   }
   return {
@@ -159,6 +186,7 @@ function seedState(){
     tab: 'home',
     studentId: 's4',
     openWeek: {},
+    pickSess: {},
     columns: JSON.parse(JSON.stringify(COLUMNS_SEED)),
     report: JSON.parse(JSON.stringify(REPORT_SEED)),
     admin: {
@@ -168,6 +196,7 @@ function seedState(){
       q: '',
       month: '2026-12',
       remind: {},
+      recoFor: null,
       upDraft: '',
       upFor: 's1',
       nextColumn: NEXT_COLUMN_DEFAULT,
@@ -188,9 +217,10 @@ function loadState(){
       if (p && p.v === 1 && Array.isArray(p.students) && p.students.length){
         p.tab = p.tab || 'home';
         p.view = p.view === 'admin' ? 'admin' : 'student';
-        p.admin = Object.assign({ tab:'today', briefFor:'s1', filter:'all', q:'', month:'2026-12', remind:{}, upDraft:'', upFor:'s1', nextColumn:NEXT_COLUMN_DEFAULT, columnScheduled:false, drawer:null }, p.admin || {});
+        p.admin = Object.assign({ tab:'today', briefFor:'s1', filter:'all', q:'', month:'2026-12', remind:{}, recoFor:null, upDraft:'', upFor:'s1', nextColumn:NEXT_COLUMN_DEFAULT, columnScheduled:false, drawer:null }, p.admin || {});
         p.openWeek = p.openWeek || {};
-        p.students.forEach(st => { if (!Array.isArray(st.weeks) || st.weeks.length !== TOTAL_WEEKS) st.weeks = buildWeeks(st); });
+        p.pickSess = p.pickSess || {};
+        p.students.forEach(st => { if (!Array.isArray(st.weeks) || st.weeks.length !== TOTAL_WEEKS) st.weeks = buildWeeks(st); if (!st.reco || typeof st.reco !== 'object') st.reco = {}; });
         return p;
       }
     }
@@ -239,6 +269,35 @@ function stateBadge(w, cw){
   return '<span class="b">예정</span>';
 }
 
+/* ---------------- 회차 · 셀프 회고 조각 ---------------- */
+const RECO_FIELDS = [
+  ['m1', '오늘 가장 크게 깨달은 것', '예: 저장률이 낮은 건 훅이 아니라 마지막 한 줄 때문이었다'],
+  ['m2', '오늘 가장 크게 배운 것', '예: 같은 소재도 표로 재가공하면 저장이 2배'],
+  ['m3', '오늘 이후로 꼭 적용할 것', '예: 이번 주 3개 중 1개는 체크리스트 카드로']
+];
+function recoOf(s, n){
+  const r = (s.reco || {})[String(n)] || {};
+  return { m1: r.m1 || '', m2: r.m2 || '', m3: r.m3 || '', memo: r.memo || '', at: r.at || null };
+}
+function hasReco(s, n){ const r = recoOf(s, n); return !!(r.m1 || r.m2 || r.m3 || r.memo); }
+function recoCount(s){ let c = 0; for (let n = 1; n <= TOTAL_WEEKS; n++) if (hasReco(s, n)) c++; return c; }
+function pickedSess(s){
+  const v = Number((S.pickSess || {})[s.id]);
+  return (v >= 1 && v <= TOTAL_WEEKS) ? v : curWeek(s);
+}
+function sessBadge(x, cw){
+  if (x.done) return '<span class="b ok">완료</span>';
+  if (x.n === cw) return '<span class="b info">진행 중</span>';
+  if (x.n < cw) return '<span class="b warn">미완료</span>';
+  return '<span class="b">예정</span>';
+}
+function setSession(s, n, patch){
+  if (!Array.isArray(s.sessions)) s.sessions = buildSessions(s);
+  const row = s.sessions.find(x => Number(x.n) === n);
+  if (!row) return;
+  Object.assign(row, patch);
+}
+
 /* ---------------- shell ---------------- */
 const STUDENT_TABS = [['home','이번 주'],['room','강의실'],['content','콘텐츠'],['column','칼럼']];
 const ADMIN_TABS = [['today','오늘'],['brief','5분 브리핑'],['db','수강생 DB'],['report','월간 리포트'],['send','발송 센터']];
@@ -275,11 +334,11 @@ function heroStudentHTML(s){
   <section class="card hero">
     <div class="hero-l">
       <div class="kicker">
-        <span>W${p2(cw)} ${submitted ? '제출 완료' : '진행 중'}</span><span class="sep"></span>
+        <span>총 ${TOTAL_WEEKS}회차 · ${cw}회차 ${submitted ? '제출 완료' : '진행 중'}</span><span class="sep"></span>
         <span>${fmtDate(ymd(today0()))} (${WD_KO[today0().getDay()]})</span><span class="sep"></span>
         <span>담당 김사은</span>
       </div>
-      <h1>${cw}주차 컨설팅 &amp; 과제</h1>
+      <h1>${cw}회차 컨설팅 &amp; 과제</h1>
       <p class="lead">${esc(lead)}</p>
     </div>
     <div class="hero-r">
@@ -362,7 +421,7 @@ function sbarStudentHTML(s){
   <div class="sbar">
     <div><span class="lb">담당</span><span class="vv">김사은</span></div>
     <div><span class="lb">다음 일정</span><span class="vv">${mdwLabel(nc.date)} ${s.consult.time}</span><span class="b ${nc.dday <= 1 ? 'acc' : ''}">${ddayLabel(nc.dday)}</span></div>
-    <div><span class="lb">진행</span><span class="vv">${cw}주차</span><span class="lb sep">/ 12주 · ${overallPct(s)}%</span></div>
+    <div><span class="lb">진행</span><span class="vv">${cw}회차</span><span class="lb sep">/ 총 12회차 · ${overallPct(s)}%</span></div>
     <div><span class="lb">출석</span><span class="vv">${at.pct}%</span><span class="lb">과제 ${ar.pct}%</span></div>
     <div>
       <span class="lb">데모 계정</span>
@@ -464,7 +523,7 @@ function sidePanelHTML(s, w, cw){
       <span class="chk-t">${esc(label)}${(!w.chk[i] && w.reason && i === 2) ? `<span class="note">수강생 메모: ${esc(w.reason)}</span>` : ''}</span>
     </div>`).join('');
 
-  const deadline = w.n === cw ? 'D-1 자정' : mdwLabel(consultDateOf(s, w.n));
+  const deadline = w.n === cw ? 'D-1 자정' : mdwLabel(sessDate(s, w.n));
   const submitted = w.assign;
   const assign = submitted
     ? `<div class="done-box">
@@ -504,6 +563,97 @@ function sidePanelHTML(s, w, cw){
       ${assign}
     </div>
   </div>`;
+}
+
+/* ---------------- 수강생 · 회차 타임라인 + 셀프 회고 ---------------- */
+function timelineStudentHTML(s){
+  const cw = curWeek(s), ss = buildSessions(s);
+  const sel = pickedSess(s), pick = ss[sel - 1];
+  const cur = CURRICULUM[sel - 1], w = s.weeks[sel - 1];
+  const reco = recoOf(s, sel);
+  const doneN = ss.filter(x => x.done).length;
+  const allDone = allSessionsDone(s);
+  const pct = Math.round((doneN / TOTAL_WEEKS) * 100);
+  const locked = sel > cw;
+  const d = parseYmd(pick.date);
+  const cs = w.cs;
+
+  const steps = ss.map(x => {
+    const cls = x.done ? 'done' : (x.n === cw ? 'cur' : (x.n < cw ? 'late' : ''));
+    const dd = parseYmd(x.date);
+    const state = x.done ? '완료' : (x.n === cw ? '진행 중' : (x.n < cw ? '미완료' : '예정'));
+    return `<button type="button" class="step ${cls} ${x.n === sel ? 'on' : ''}" data-act="pickSess" data-n="${x.n}"
+      aria-pressed="${x.n === sel}" aria-label="${x.n}회차 ${mdwLabel(dd)} ${state}">
+      <span class="s-dot">${x.done ? '✓' : x.n}</span>
+      <span class="s-n">${x.n}회차</span>
+      <span class="s-d">${mdLabel(dd)}</span>
+    </button>`;
+  }).join('');
+
+  const record = cs
+    ? `<ul class="cslist">${cs.text.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+       <div class="rf-src">${cs.auto ? '컨설팅 요약 자동 업로드' : '관리자 업로드'} · ${fmtAt(cs.at)}</div>`
+    : `<div class="note" style="margin-top:2px">${locked
+        ? `${sel}회차 컨설팅이 끝나면 요약이 이 자리에 올라옵니다.`
+        : '이 회차 요약이 아직 없습니다. 관리자 화면 → 요약 업로드로 반영됩니다.'}</div>`;
+
+  const chkCount = w.chk.filter(Boolean).length;
+  const chkList = `<div class="sess-chk">
+      <div class="sch-h">실행 포인트 <span>${chkCount}/${w.chk.length}</span></div>
+      <ul>${cur.chk.map((label, i) => `<li class="${w.chk[i] ? 'on' : ''}"><i></i>${esc(label)}</li>`).join('')}</ul>
+    </div>`;
+
+  const fields = RECO_FIELDS.map(([k, label, ph]) => `
+    <label class="rf-l"><span class="rl">${label}</span>
+      <textarea class="ta rf-ta" rows="2" data-reco="${k}" data-n="${sel}"${locked ? ' disabled' : ''}
+        placeholder="${esc(ph)}" aria-label="${sel}회차 ${label}">${esc(reco[k])}</textarea>
+    </label>`).join('');
+
+  return `
+  <section class="card sess">
+    <div class="sess-top">
+      <div class="sess-h">
+        <div class="kicker">SESSION TIMELINE <span class="sep"></span> 12회차 과정</div>
+        <div class="sess-total"><b>총 ${TOTAL_WEEKS}회차</b>
+          <span>· 현재 <b class="cur-n">${allDone ? '수료' : cw + '회차'}</b></span></div>
+      </div>
+      <div class="sess-meta">
+        <div class="row" style="gap:4px;justify-content:flex-end">
+          <span class="b ok">완료 ${doneN}</span>
+          <span class="b info">진행 ${allDone ? 0 : 1}</span>
+          <span class="b">예정 ${TOTAL_WEEKS - doneN - (allDone ? 0 : 1)}</span>
+          <span class="b">회고 ${recoCount(s)}/${doneN}</span>
+        </div>
+        <div class="sess-bar"><span class="tnum">${pct}%</span><div class="pbar"><i class="ink" style="width:${pct}%"></i></div></div>
+      </div>
+    </div>
+    <div class="steps" aria-label="회차 타임라인">${steps}</div>
+    <div class="sess-body">
+      <div>
+        <div class="sess-rh"><h4>${sel}회차 컨설팅 기록</h4>${sessBadge(pick, cw)}</div>
+        <div class="sess-sub">${esc(cur.title)} · ${mdwLabel(d)} ${s.consult.time}</div>
+        ${record}
+        ${chkList}
+        <div class="sess-foot">
+          <span>과제 <b>${w.assign ? '제출' : (locked ? '예정' : '미제출')}</b></span>
+          <button type="button" class="btn btn-xs link-btn" data-act="openSessRoom" data-n="${sel}">강의실에서 보기</button>
+        </div>
+      </div>
+      <div>
+        <div class="sess-rh"><h4>셀프 회고</h4><span class="hint-t">${sel}회차 · ${reco.at ? `저장됨 ${fmtAt(reco.at)}` : '작성 전'}</span></div>
+        ${locked
+          ? `<div class="note" style="margin:2px 0 8px">${sel}회차는 아직 진행 전입니다. 컨설팅이 끝나면 회고를 남길 수 있습니다.</div>`
+          : `<div class="sess-sub">컨설팅 직후 3분이면 충분합니다. 저장한 내용은 관리자 5분 브리핑에 바로 보입니다.</div>`}
+        <div class="rf">${fields}</div>
+        <div class="rf-foot">
+          <button type="button" class="btn btn-sm btn-dark" data-act="saveReco" data-n="${sel}"${locked ? ' disabled' : ''}>회고 저장</button>
+          <span class="rf-hint">${reco.at ? `마지막 저장 ${fmtAt(reco.at)}` : '회차별로 저장됩니다'}</span>
+        </div>
+        <input class="inp rf-memo" type="text" data-reco="memo" data-n="${sel}" value="${esc(reco.memo)}"
+          placeholder="자유 메모 (선택)" aria-label="${sel}회차 자유 메모"${locked ? ' disabled' : ''}>
+      </div>
+    </div>
+  </section>`;
 }
 
 /* ---------------- 수강생 · 콘텐츠 ---------------- */
@@ -804,6 +954,12 @@ function kpisAdminHTML(){
 }
 
 /* ---- 5분 브리핑 ---- */
+function adminRecoSess(s){
+  const v = Number(S.admin.recoFor);
+  if (v >= 1 && v <= TOTAL_WEEKS) return v;
+  const withReco = buildSessions(s).filter(x => hasReco(s, x.n));
+  return withReco.length ? withReco[withReco.length - 1].n : Math.max(1, curWeek(s) - 1);
+}
 function briefHTML(briefId){
   const s = student(briefId);
   const cw = curWeek(s);
@@ -817,6 +973,17 @@ function briefHTML(briefId){
   if (!w.assign) miss.push({ label: `${cw}주차 과제 제출`, reason: w.reason || '' });
   const nc = nextConsult(s);
   const questions = buildQuestions(s, cur, w, miss);
+
+  const ss = buildSessions(s);
+  const doneN = ss.filter(x => x.done).length;
+  const allDone = allSessionsDone(s);
+  const curS = ss[cw - 1];
+  const nextS = ss[Math.min(TOTAL_WEEKS, cw + 1) - 1];
+  const recoN = adminRecoSess(s);
+  const reco = recoOf(s, recoN);
+  const recoD = parseYmd((ss[recoN - 1] || ss[0]).date);
+  const withReco = ss.filter(x => hasReco(s, x.n));
+  const prevDone = ss.filter(x => x.done && x.n < cw).pop() || null;
 
   return `
   <div class="card">
@@ -836,9 +1003,10 @@ function briefHTML(briefId){
       <div style="min-width:0">
         <h3>${esc(s.name)} <span>${esc(s.brand)} · ${esc(s.biz)}</span></h3>
         <div class="bh-m">
-          <span>${cw}주차 「${esc(cur.title)}」</span><span class="sep">·</span>
+          <span>${cw}회차 「${esc(cur.title)}」</span><span class="sep">·</span>
           <span>${mdwLabel(nc.date)} ${s.consult.time}</span><span class="sep">·</span>
-          <span>${ddayLabel(nc.dday)}</span>
+          <span>${ddayLabel(nc.dday)}</span><span class="sep">·</span>
+          <span>총 ${TOTAL_WEEKS}회차 중 ${cw}회차</span>
         </div>
       </div>
       <div class="row" style="gap:6px;flex:0 0 auto">
@@ -881,6 +1049,39 @@ function briefHTML(briefId){
       <div class="bpanel">
         <h4>시작하자마자 물어볼 것 <span>5분 안에</span></h4>
         <ul class="ql">${questions.map(q => `<li>${esc(q)}</li>`).join('')}</ul>
+      </div>
+    </div>
+
+    <div class="two">
+      <div class="bpanel">
+        <h4>수강생 셀프 회고 <span>${recoN}회차 · ${mdwLabel(recoD)}</span></h4>
+        ${withReco.length > 1 ? `<div class="fchips" style="margin-bottom:8px">${withReco.map(x => `<button type="button" class="fchip ${x.n === recoN ? 'on' : ''}" data-act="recoFor" data-n="${x.n}">${x.n}회차</button>`).join('')}</div>` : ''}
+        ${hasReco(s, recoN)
+          ? `<ul class="rlist">
+               <li><span class="rl">깨달은 것</span><span class="rv">${esc(reco.m1) || '—'}</span></li>
+               <li><span class="rl">배운 것</span><span class="rv">${esc(reco.m2) || '—'}</span></li>
+               <li><span class="rl">적용할 것</span><span class="rv">${esc(reco.m3) || '—'}</span></li>
+               ${reco.memo ? `<li><span class="rl">메모</span><span class="rv">${esc(reco.memo)}</span></li>` : ''}
+             </ul>`
+          : `<div class="note">${recoN}회차 셀프 회고가 아직 없습니다 — 수강생 화면 상단 회차 타임라인에서 작성합니다.</div>`}
+      </div>
+      <div class="bpanel">
+        <h4>회차 완료 · 날짜 관리 <span>총 ${TOTAL_WEEKS}회차 · ${doneN} 완료</span></h4>
+        <div class="sman-row">
+          <span class="sman-n">${cw}회차</span>
+          <input class="inp" type="date" value="${curS.date}" data-sessdate data-sid="${s.id}" data-n="${cw}" aria-label="${cw}회차 날짜">
+          ${curS.done
+            ? `<span class="b ok">완료</span><button type="button" class="btn btn-xs link-btn" data-act="sessUndo" data-sid="${s.id}" data-n="${cw}">되돌리기</button>`
+            : `<button type="button" class="btn btn-sm btn-dark" data-act="sessDone" data-sid="${s.id}" data-n="${cw}">회차 완료 처리</button>`}
+        </div>
+        <div class="wgrid" style="margin-top:9px">
+          ${ss.map(x => `<div class="wcell ${x.done ? 'dn' : ''} ${(x.n === cw && !allDone) ? 'td' : ''}" title="${x.n}회차 · ${mdwLabel(parseYmd(x.date))} · ${x.done ? '완료' : '예정'}">${x.n}</div>`).join('')}
+        </div>
+        <div class="note" style="margin-top:8px">${curS.done
+          ? `${cw}회차가 완료된 상태입니다. 되돌리면 다시 진행 중이 됩니다.`
+          : `완료 처리하면 ${Math.min(TOTAL_WEEKS, cw + 1)}회차(${mdwLabel(parseYmd(nextS.date))})로 넘어가고, 수강생 타임라인·진행률에 바로 반영됩니다.`}</div>
+        ${prevDone ? `<div class="sman-prev">직전 완료 ${prevDone.n}회차 (${mdwLabel(parseYmd(prevDone.date))})
+          <button type="button" class="link-btn" data-act="sessUndo" data-sid="${s.id}" data-n="${prevDone.n}">되돌리기</button></div>` : ''}
       </div>
     </div>
 
@@ -1182,6 +1383,9 @@ function remindRow(r){
 function drawerStudentHTML(s){
   const cw = curWeek(s), at = attendance(s);
   const nc = nextConsult(s);
+  const ss = buildSessions(s);
+  const doneN = ss.filter(x => x.done).length;
+  const recoList = ss.filter(x => hasReco(s, x.n)).sort((a, b) => b.n - a.n);
   const logs = at.logs.length
     ? `<ul class="loglist">${at.logs.map(l => `<li><span class="wk">W${l.week}</span><span>${esc(l.from)} → ${esc(l.to)} · ${esc(l.reason)}</span></li>`).join('')}</ul>`
     : '<div class="note">일정 변경 없음 — 전 회차 예정대로 진행.</div>';
@@ -1220,6 +1424,36 @@ function drawerStudentHTML(s){
   </div>
 
   <div class="dsec">
+    <h5>회차별 셀프 회고 (${recoList.length}/${doneN})</h5>
+    ${recoList.length
+      ? recoList.map(x => {
+          const r = recoOf(s, x.n);
+          return `<div class="recobox">
+            <div class="reb-h"><b>${x.n}회차</b><span>${mdwLabel(parseYmd(x.date))}${r.at ? ' · ' + fmtAt(r.at) + ' 저장' : ''}</span></div>
+            <ul class="rlist">
+              <li><span class="rl">깨달은 것</span><span class="rv">${esc(r.m1) || '—'}</span></li>
+              <li><span class="rl">배운 것</span><span class="rv">${esc(r.m2) || '—'}</span></li>
+              <li><span class="rl">적용할 것</span><span class="rv">${esc(r.m3) || '—'}</span></li>
+              ${r.memo ? `<li><span class="rl">메모</span><span class="rv">${esc(r.memo)}</span></li>` : ''}
+            </ul>
+          </div>`;
+        }).join('')
+      : '<div class="note">아직 작성된 회고가 없습니다. 수강생 화면 상단 회차 타임라인에서 작성합니다.</div>'}
+  </div>
+
+  <div class="dsec">
+    <h5>회차 일정 · 완료 처리 (${doneN}/${TOTAL_WEEKS} 완료)</h5>
+    <div class="srows">
+      ${ss.map(x => `<div class="srow">
+        <span class="sn">${x.n}회차</span>
+        <input class="inp" type="date" value="${x.date}" data-sessdate data-sid="${s.id}" data-n="${x.n}" aria-label="${x.n}회차 날짜">
+        <button type="button" class="${x.done ? 'on' : ''}" data-act="sessToggle" data-sid="${s.id}" data-n="${x.n}" aria-pressed="${x.done}" aria-label="${x.n}회차 완료 전환">${x.done ? '완료' : '예정'}</button>
+      </div>`).join('')}
+    </div>
+    <div class="note" style="margin-top:7px">날짜를 바꾸면 다음 컨설팅·타임라인에 바로 반영됩니다. 완료를 누르면 그 회차가 닫히고 다음 회차로 넘어갑니다.</div>
+  </div>
+
+  <div class="dsec">
     <div class="row" style="gap:6px">
       <button type="button" class="btn btn-sm" data-act="goStudent" data-sid="${s.id}">수강생 화면</button>
       <button type="button" class="btn btn-sm" data-act="briefFor" data-sid="${s.id}" data-jump="1">5분 브리핑</button>
@@ -1241,7 +1475,7 @@ function drawerUploadHTML(){
     </select>
     <div style="margin-top:9px">
       <div class="kv"><span>주차</span><b>${cw}주차 「${esc(cur.title)}」</b></div>
-      <div class="kv"><span>컨설팅 일시</span><b>${mdwLabel(consultDateOf(s, cw))} ${s.consult.time}</b></div>
+      <div class="kv"><span>컨설팅 일시</span><b>${mdwLabel(sessDate(s, cw))} ${s.consult.time}</b></div>
       <div class="kv"><span>현재 상태</span><b>${w.cs ? `업로드됨 · ${fmtAt(w.cs.at)}` : '미업로드'}</b></div>
     </div>
   </div>
@@ -1331,7 +1565,7 @@ function studentHTML(){
   else if (tab === 'content') body = contentDashHTML(s);
   else if (tab === 'column') body = columnHTML();
   return `
-    ${tab === 'home' ? heroStudentHTML(s) + tilesStudentHTML(s) : ''}
+    ${tab === 'home' ? heroStudentHTML(s) + timelineStudentHTML(s) + tilesStudentHTML(s) : ''}
     ${sbarStudentHTML(s)}
     ${tab === 'home' ? kpisStudentHTML(s) : body}
     ${tab === 'home' ? `
@@ -1357,7 +1591,7 @@ function render(opts){
   $('#main').innerHTML = S.view === 'student' ? studentHTML() : adminHTML();
   startCountdown();
   if (o.keepScroll) window.scrollTo(0, y); else window.scrollTo(0, 0);
-  syncDrawer();
+  if (!o.skipDrawer) syncDrawer();
 }
 
 /* countdown */
@@ -1466,13 +1700,70 @@ document.addEventListener('click', (e) => {
       return;
     }
 
+    /* 회차 타임라인 · 셀프 회고 */
+    case 'pickSess': {
+      const s = activeStudent();
+      S.pickSess[s.id] = Number(t.dataset.n);
+      save(); render({ keepScroll: true });
+      return;
+    }
+    case 'openSessRoom': {
+      const s = activeStudent();
+      S.tab = 'room';
+      S.openWeek[s.id] = Number(t.dataset.n);
+      save(); render();
+      return;
+    }
+    case 'saveReco': {
+      const s = activeStudent(), n = Number(t.dataset.n);
+      const box = t.closest('.sess-body');
+      const val = {};
+      if (box) $$('[data-reco]', box).forEach(el => { val[el.dataset.reco] = (el.value || '').trim(); });
+      s.reco = s.reco || {};
+      s.reco[String(n)] = {
+        m1: val.m1 || '', m2: val.m2 || '', m3: val.m3 || '', memo: val.memo || '',
+        at: new Date().toISOString()
+      };
+      save(); render({ keepScroll: true });
+      toast(`${n}회차 셀프 회고 저장`, '관리자 5분 브리핑 · 수강생 상세에 바로 보입니다');
+      return;
+    }
+
     /* admin */
     case 'briefFor': {
       S.admin.briefFor = t.dataset.sid;
       S.admin.upDraft = '';
+      S.admin.recoFor = null;
       S.admin.tab = 'brief';
       save(); render();
       if (S.admin.drawer) closeDrawer();
+      return;
+    }
+    case 'recoFor': {
+      S.admin.recoFor = Number(t.dataset.n);
+      save(); render({ keepScroll: true });
+      return;
+    }
+    case 'sessDone': {
+      const s = student(t.dataset.sid), n = Number(t.dataset.n);
+      setSession(s, n, { done: true, doneAt: new Date().toISOString() });
+      save(); render({ keepScroll: true });
+      toast(`${s.name} 님 ${n}회차 완료 처리`, `다음 ${Math.min(TOTAL_WEEKS, n + 1)}회차로 넘어갑니다 · 타임라인·진행률 반영`);
+      return;
+    }
+    case 'sessUndo': {
+      const s = student(t.dataset.sid), n = Number(t.dataset.n);
+      setSession(s, n, { done: false, doneAt: null });
+      save(); render({ keepScroll: true });
+      toast(`${n}회차를 다시 진행 중으로`, `${s.name} 님 회차 상태를 되돌렸습니다`);
+      return;
+    }
+    case 'sessToggle': {
+      const s = student(t.dataset.sid), n = Number(t.dataset.n);
+      const x = buildSessions(s).find(r => r.n === n) || { done: false };
+      setSession(s, n, { done: !x.done, doneAt: x.done ? null : new Date().toISOString() });
+      save(); render({ keepScroll: true });
+      toast(`${n}회차 ${x.done ? '완료 취소' : '완료 처리'}`, '타임라인·진행률에 바로 반영됩니다');
       return;
     }
     case 'goStudent': {
@@ -1570,6 +1861,16 @@ document.addEventListener('click', (e) => {
 });
 
 document.addEventListener('change', (e) => {
+  const sd = e.target.closest('[data-sessdate]');
+  if (sd){
+    const s = student(sd.dataset.sid), n = Number(sd.dataset.n), v = sd.value;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(v)){
+      setSession(s, n, { date: v });
+      save(); render({ keepScroll: true, skipDrawer: true });
+      toast(`${n}회차 날짜 변경`, `${fmtDate(v)} (${WD_KO[parseYmd(v).getDay()]}) · 타임라인에 반영`);
+    }
+    return;
+  }
   const sel = e.target.closest('[data-sel]');
   if (!sel) return;
   if (sel.dataset.sel === 'student'){
@@ -1585,6 +1886,16 @@ document.addEventListener('change', (e) => {
 });
 
 document.addEventListener('input', (e) => {
+  const rc = e.target.closest('[data-reco]');
+  if (rc){
+    const s = activeStudent(), n = rc.dataset.n;
+    s.reco = s.reco || {};
+    const row = Object.assign({ m1:'', m2:'', m3:'', memo:'', at:null }, s.reco[n] || {});
+    row[rc.dataset.reco] = rc.value;
+    s.reco[n] = row;
+    save();
+    return;
+  }
   if (e.target.id === 'dbSearch'){
     S.admin.q = e.target.value;
     save();
