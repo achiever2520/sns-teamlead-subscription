@@ -299,7 +299,7 @@ function setSession(s, n, patch){
 }
 
 /* ---------------- shell ---------------- */
-const STUDENT_TABS = [['home','이번 주'],['room','강의실'],['content','콘텐츠'],['column','칼럼']];
+const STUDENT_TABS = [['home','이번 주'],['room','강의실'],['course','개념 강의'],['content','콘텐츠'],['column','칼럼']];
 const ADMIN_TABS = [['today','오늘'],['brief','5분 브리핑'],['db','수강생 DB'],['report','월간 리포트'],['send','발송 센터']];
 
 function renderSeg(){
@@ -308,8 +308,11 @@ function renderSeg(){
 function renderNav(){
   const nav = $('#nav');
   if (S.view === 'student'){
+    const st = activeStudent();
     nav.innerHTML = STUDENT_TABS.map(([k, l]) =>
-      `<button type="button" data-tab="${k}" aria-current="${S.tab === k}">${l}${k === 'room' ? `<small>W${curWeek(activeStudent())}</small>` : ''}</button>`).join('');
+      `<button type="button" data-tab="${k}" aria-current="${S.tab === k}">${l}${
+        k === 'room' ? `<small>W${curWeek(st)}</small>`
+        : k === 'course' ? `<small>${courseDone(st)}/${COURSE_TOTAL}</small>` : ''}</button>`).join('');
   } else {
     const d1 = S.students.filter(s => nextConsult(s).dday === 1).length;
     nav.innerHTML = ADMIN_TABS.map(([k, l]) => {
@@ -550,6 +553,177 @@ function sidePanelHTML(s, w, cw){
       ${assign}
     </div>
   </div>`;
+}
+
+/* ---------------- 수강생 · 개념 강의실 (인천프 1기 · 8주 15강) ----------------
+   · COURSE 데이터(data.js)에서 그대로 그립니다. 링크·제목은 데이터만 고치면 반영됩니다.
+   · 수강 완료 체크는 학생별 s.course.done 에 저장 → localStorage 유지
+   · 체크 시에는 사이드바만 다시 그려서 영상 재생 위치가 끊기지 않게 합니다. */
+const COURSE_LECTURES = COURSE.reduce((a, w) => a.concat(w.lectures.map(l => Object.assign({ week: w.n, phase: w.phase }, l))), []);
+const COURSE_TOTAL = COURSE_LECTURES.filter(l => !l.notice).length;
+
+function courseOf(s){
+  if (!s.course || typeof s.course !== 'object') s.course = {};
+  if (!s.course.done || typeof s.course.done !== 'object') s.course.done = {};
+  return s.course;
+}
+function lectureById(id){ return COURSE_LECTURES.find(l => l.id === id) || COURSE_LECTURES[0]; }
+function courseSel(s){
+  const c = courseOf(s);
+  return COURSE_LECTURES.find(l => l.id === c.sel)
+    || COURSE_LECTURES.find(l => !l.notice && !c.done[l.id])
+    || COURSE_LECTURES[0];
+}
+function courseDone(s){
+  const c = courseOf(s);
+  return COURSE_LECTURES.filter(l => !l.notice && c.done[l.id]).length;
+}
+function coursePct(s){ return Math.round((courseDone(s) / COURSE_TOTAL) * 100); }
+function weekDone(s, w){
+  const c = courseOf(s), ls = w.lectures.filter(l => !l.notice);
+  return { done: ls.filter(l => c.done[l.id]).length, of: ls.length };
+}
+
+function courseHTML(s){
+  const L = courseSel(s), W = COURSE[L.week - 1], c = courseOf(s);
+  const i = COURSE_LECTURES.indexOf(L);
+  const prev = i > 0 ? COURSE_LECTURES[i - 1] : null;
+  const next = i < COURSE_LECTURES.length - 1 ? COURSE_LECTURES[i + 1] : null;
+  const done = !!c.done[L.id];
+  const ph = COURSE_PHASES[W.phase - 1];
+  const res = W.resources.length
+    ? W.resources.map(r => r.url
+        ? `<a class="rescard" href="${esc(r.url)}" target="_blank" rel="noopener">
+             <span class="rk">자료</span>
+             <span class="rt"><b>${esc(r.label)}</b><span>${esc(r.sub)}</span></span>
+             <span class="ra">열기 ↗</span>
+           </a>`
+        : `<div class="rescard soon">
+             <span class="rk">자료</span>
+             <span class="rt"><b>${esc(r.label)}</b><span>${esc(r.sub)}</span></span>
+             <span class="ra"><span class="b">준비 중</span></span>
+           </div>`).join('')
+    : '<div class="note">이번 주는 별도 자료 없이 영상으로 진행합니다.</div>';
+
+  return `
+  <div class="between" style="margin:2px 0 -2px">
+    <div class="kicker">개념 강의실 · 인천프 1기 8주 총정리</div>
+    <span class="b ok" id="courseTopBadge">완료 ${courseDone(s)} / ${COURSE_TOTAL}강 · ${coursePct(s)}%</span>
+  </div>
+  <div class="course">
+    <div class="cmain">
+      <div class="card pcard">
+        <div class="phead">
+          <div class="kicker">
+            <span>W${p2(W.n)}</span><span class="sep"></span>
+            <span>${esc(ph.label)} · ${esc(ph.sub)}</span><span class="sep"></span>
+            <span>${esc(L.code)}</span>
+          </div>
+          <span class="b${done ? ' ok' : ''}" id="pBadge">${done ? '수강 완료' : '미수강'}</span>
+        </div>
+        <div class="play">
+          <iframe src="https://www.youtube.com/embed/${esc(L.video)}?rel=0"
+            title="${esc(L.title)}" loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        </div>
+        <div class="pbody">
+          <h2>${esc(L.title)}</h2>
+          <p class="psub">${W.n}주차 「${esc(W.title)}」${L.notice ? ' · 안내 영상 (진도 제외)' : ''}</p>
+          <div class="row" style="margin-top:16px;gap:10px">
+            <a class="btn btn-dark" href="https://youtu.be/${esc(L.video)}" target="_blank" rel="noopener">유튜브에서 열기 ↗</a>
+            <button type="button" class="btn${done ? '' : ' btn-dark'}" id="pToggle" data-act="toggleLecture" data-id="${L.id}">${done ? '✓ 수강 완료' : '수강 완료 체크'}</button>
+          </div>
+
+          <div class="goal">
+            <span class="g-k">이번 주 목표</span>
+            <p>${esc(W.goal)}</p>
+          </div>
+
+          <div class="block">
+            <h4>핵심 개념</h4>
+            <ul class="ccpts">${W.concepts.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+          </div>
+
+          <div class="block">
+            <h4>자료 · 링크</h4>
+            <div class="reslist">${res}</div>
+          </div>
+
+          <div class="pfoot">
+            ${prev ? `<button type="button" class="btn btn-sm" data-act="pickLecture" data-id="${prev.id}">← 이전 강의</button>` : '<span></span>'}
+            ${next ? `<button type="button" class="btn btn-sm btn-dark" data-act="pickLecture" data-id="${next.id}">다음 강의 →</button>` : '<span class="mut" style="font-size:14px">8주 마지막 강의입니다</span>'}
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside class="ctoc" id="courseSide">${courseSideHTML(s)}</aside>
+  </div>`;
+}
+
+function courseSideHTML(s){
+  const c = courseOf(s), doneN = courseDone(s), pct = coursePct(s), cur = courseSel(s);
+  const phrows = COURSE_PHASES.map(p => {
+    const ls = COURSE_LECTURES.filter(l => l.phase === p.n && !l.notice);
+    const dn = ls.filter(l => c.done[l.id]).length;
+    return `<div class="phrow"><span>${esc(p.label)} · ${esc(p.sub)}</span><span class="phn">${dn}/${ls.length}</span>
+      ${pbar(Math.round((dn / ls.length) * 100), 'ink')}</div>`;
+  }).join('');
+  return `
+  <div class="card prog">
+    <div class="card-b">
+      <div class="prog-h"><span>전체 진도</span><span class="prog-p">${pct}%</span></div>
+      <div class="prog-v">완료 <b>${doneN}</b> / ${COURSE_TOTAL}강 <span>· ${pct}%</span></div>
+      ${pbar(pct, pct === 100 ? 'ok' : 'ink')}
+      <div class="phrows">${phrows}</div>
+    </div>
+  </div>
+  <div class="card toc">
+    <div class="card-h"><h3>목차</h3><span class="hint-t">8주 · ${COURSE_TOTAL}강</span></div>
+    <div class="toc-body">
+      ${COURSE_PHASES.map(p => `
+        <div class="tph"><span class="tph-l">${esc(p.label)} · ${esc(p.sub)}</span><span class="tph-r">${esc(p.range)}</span></div>
+        ${p.weeks.map(n => tocWeekHTML(s, COURSE[n - 1], cur)).join('')}
+      `).join('')}
+      <div class="tnoms">4주차 '정리 및 과제 안내'는 안내 영상이라 진도(15강)에 포함하지 않습니다.</div>
+    </div>
+  </div>`;
+}
+
+function tocWeekHTML(s, w, cur){
+  const c = courseOf(s), wd = weekDone(s, w);
+  const rows = w.lectures.map(l => {
+    const on = l.id === cur.id, done = !!c.done[l.id];
+    return `<li class="lec${on ? ' on' : ''}${done ? ' done' : ''}">
+      <button type="button" class="lec-chk${done ? ' on' : ''}" role="checkbox" aria-checked="${done}"
+        aria-label="${esc(l.title)} 수강 완료" data-act="toggleLecture" data-id="${l.id}"><span aria-hidden="true"></span></button>
+      <button type="button" class="lec-b" data-act="pickLecture" data-id="${l.id}" aria-current="${on}">
+        <span class="lec-c">${esc(l.code)}</span>
+        <span class="lec-t">${esc(l.title)}</span>
+        ${l.notice ? '<span class="lec-k">안내</span>' : ''}
+      </button>
+    </li>`;
+  }).join('');
+  return `<div class="tweek">
+    <div class="tw-h"><b>W${p2(w.n)}</b><span class="tw-n">${esc(w.title)}</span><span class="tw-c">${wd.done}/${wd.of}</span></div>
+    <ul class="lecs">${rows}</ul>
+  </div>`;
+}
+
+/* 체크 시: 사이드바·배지·내비만 갱신 (플레이어 iframe 은 그대로 → 재생 위치 유지) */
+function refreshCourse(s, lec){
+  const side = $('#courseSide');
+  if (side) side.innerHTML = courseSideHTML(s);
+  const top = $('#courseTopBadge');
+  if (top) top.textContent = `완료 ${courseDone(s)} / ${COURSE_TOTAL}강 · ${coursePct(s)}%`;
+  renderNav();
+  const sel = courseSel(s);
+  if (!lec || sel.id !== lec.id) return;
+  const done = !!courseOf(s).done[lec.id];
+  const badge = $('#pBadge');
+  if (badge){ badge.textContent = done ? '수강 완료' : '미수강'; badge.className = 'b' + (done ? ' ok' : ''); }
+  const btn = $('#pToggle');
+  if (btn){ btn.textContent = done ? '✓ 수강 완료' : '수강 완료 체크'; btn.classList.toggle('btn-dark', !done); }
 }
 
 /* ---------------- 수강생 · 회차 타임라인 + 셀프 회고 ---------------- */
@@ -1540,6 +1714,7 @@ function studentHTML(){
   const tab = S.tab || 'home';
   let body = '';
   if (tab === 'room') body = roomHTML(s);
+  else if (tab === 'course') body = courseHTML(s);
   else if (tab === 'content') body = contentDashHTML(s);
   else if (tab === 'column') body = columnHTML();
   return `
@@ -1689,6 +1864,23 @@ document.addEventListener('click', (e) => {
       S.tab = 'room';
       S.openWeek[s.id] = Number(t.dataset.n);
       save(); render();
+      return;
+    }
+
+    /* 개념 강의실 */
+    case 'pickLecture': {
+      const s = activeStudent();
+      courseOf(s).sel = t.dataset.id;
+      save(); render({ keepScroll: true });
+      return;
+    }
+    case 'toggleLecture': {
+      const s = activeStudent(), c = courseOf(s), lec = lectureById(t.dataset.id);
+      c.done[lec.id] = !c.done[lec.id];
+      save();
+      refreshCourse(s, lec);
+      toast(c.done[lec.id] ? '수강 완료 체크' : '완료 체크를 해제했습니다',
+        c.done[lec.id] ? `완료 ${courseDone(s)} / ${COURSE_TOTAL}강 · ${coursePct(s)}%` : '진도율에 바로 반영됩니다');
       return;
     }
     case 'saveReco': {

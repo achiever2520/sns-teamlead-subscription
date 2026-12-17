@@ -253,3 +253,108 @@ const COLUMNS_SEED = [
   { w:4, subject:'[성취자 SNS 칼럼] 링크 하나로 정리하는 수익 동선', sent:'예약 · 12/21 09:00', open:null, preview:'프로필 링크가 4개면 4번 이탈합니다. 링크 하나로 폼·톡방·상담까지 잇는 3단 동선 설계법을 보내드립니다.' }
 ];
 const NEXT_COLUMN_DEFAULT = '[성취자 SNS 칼럼] 12월 4주차 — 연말에 계정을 쉬지 않는 법\n\n연말엔 다들 멈춥니다. 그래서 이 시기에 3주만 꾸준히 올린 계정이 1월에 눈에 띄게 앞섭니다.\n\n이번 주는 ① 연말 콘텐츠 3개 소재 ② 1월 예약을 만드는 공지 문구 ③ 쉬는 동안에도 저장되는 카드형 콘텐츠 만드는 법, 이 세 가지를 보내드립니다.\n\n— 에스플립 김사은';
+
+/* ---------- 개념 강의실 · 인천프 1기 8주 총정리 ----------
+   · 유튜브 링크 16개 모두 2026-12-18 기준 재생 확인 (youtube oEmbed)
+   · 4주차 '정리 및 과제안내'는 안내 영상(notice)으로 분류 — 진도(15강)에는 포함하지 않습니다.
+*/
+const COURSE_PHASES = [
+  { n:1, label:'PHASE 1', sub:'팔로워 모으기', range:'1~4주차', weeks:[1,2,3,4] },
+  { n:2, label:'PHASE 2', sub:'돈이 되는 계정', range:'5~8주차', weeks:[5,6,7,8] }
+];
+
+const COURSE = [
+  {
+    n:1, phase:1, title:'차별화 프로필 세팅',
+    goal:"내 계정에 들어온 사람이 3초 안에 '팔로우할 이유'를 찾게 만들기",
+    concepts:['명품 브랜딩 시트','프로필 9단계','첫인상 3초'],
+    lectures:[
+      { id:'w1-1', code:'1-1', title:'차별화 프로필 세팅 A-Z 9단계', video:'-SKmJFtsi-I' }
+    ],
+    resources:[
+      { label:'명품 브랜딩 시트', sub:'복제해서 사용 · 노션', url:'https://invented-fruitadens-b15.notion.site/1-_-c98fbb0a24a2839898b8017db09cb7c2?source=copy_link' }
+    ]
+  },
+  {
+    n:2, phase:1, title:'콘텐츠 기획 & 팔로워 500 돌파',
+    goal:'콘텐츠 주제를 찾고 세부적으로 쪼개 기획하는 법 + 팔로워 0명에서 첫 500명까지 빠르게 돌파하는 환경과 알고리즘',
+    concepts:['관계(소통) 알고리즘','제대로 된 맞팔','맞팔 대상 빨리 찾기','첫 콘텐츠는 무료 자료형'],
+    lectures:[
+      { id:'w2-1', code:'2-1', title:'콘텐츠 기획 이론 + 실전편', video:'GFnRa3NvgF8' },
+      { id:'w2-2', code:'2-2', title:'팔로워 첫 500명까지 빠르게 돌파하기', video:'vUziavEX26A' }
+    ],
+    resources:[
+      { label:'알고리즘 최적화', sub:'노션', url:'https://invented-fruitadens-b15.notion.site/SNS-3fffbb0a24a2804d9d45f44b1e0227c9?source=copy_link' },
+      { label:'캡컷 편집 기초', sub:'노션', url:'https://invented-fruitadens-b15.notion.site/3fbfbb0a24a28018a40fc9253bb4165c?source=copy_link' },
+      { label:'돈이 되는 무료자료 + DM 자동화 가이드', sub:'노션', url:'https://invented-fruitadens-b15.notion.site/DM-405fbb0a24a2803c99ade6bdf70dc11e?source=copy_link' },
+      { label:'터진 콘텐츠 10개 분석', sub:'복제용 · 노션', url:'https://invented-fruitadens-b15.notion.site/10-405fbb0a24a280768ee6cc0f8ca0b848?source=copy_link' },
+      { label:'수익화 조사', sub:'복제용 · 노션', url:'https://invented-fruitadens-b15.notion.site/406fbb0a24a280be9a8ffdbd34af5101?source=copy_link' }
+    ]
+  },
+  {
+    n:3, phase:1, title:'콘텐츠 구조 & 빠른 수익화',
+    goal:'콘텐츠를 어떤 구조로 활용해 빠르게 수익화까지 가는지',
+    concepts:['수익화 테크트리','콘텐츠 기둥','떡상의 두 가지 원리','벤치마킹 정답지'],
+    lectures:[
+      { id:'w3-1', code:'3-1', title:'빠른 수익화를 위한 테크트리 로직 + 콘텐츠 루틴화·시간단축', video:'Ye9bBTDFTkw' },
+      { id:'w3-2', code:'3-2', title:'콘텐츠가 마르지 않는 <콘텐츠 기둥>', video:'wyMhxYm9zQw' },
+      { id:'w3-3', code:'3-3', title:'가장 크게 떡상하는 콘텐츠의 두 가지 원리', video:'IcbFKs-sYSE' }
+    ],
+    resources:[]
+  },
+  {
+    n:4, phase:1, title:'찐팬이 생기는 모든 전략',
+    goal:"팔로워 숫자보다, 나를 '좋아하는 사람'이 생기게 만들기",
+    concepts:['찐팬 권위부여','고정피드 찐팬전략','포인트 발굴 3단계','연상포인트 · 쓰리믹스','수익화 단계의 팬 전략'],
+    lectures:[
+      { id:'w4-1', code:'4-1', title:'찐팬이 생기는 콘텐츠 전략 + 찐팬 권위부여 방법', video:'lWKZ_oPFlP8' },
+      { id:'w4-2', code:'4-2', title:'어떤 레드오션에서도 살아남는 고정피드 찐팬전략', video:'zly0r7kyYhQ' },
+      { id:'w4-3', code:'4-3', title:'찐팬이 생기는 포인트 발굴법 3단계 + 수익화 단계에서도 팬이 생기는 전략', video:'2FqN_jQgicw' },
+      { id:'w4-4', code:'4-4', title:'4주차 총정리 및 과제 안내', video:'dcvNrUMyPes', notice:true }
+    ],
+    resources:[]
+  },
+  {
+    n:5, phase:2, title:'팔로워 500명이면 충분한 첫 수익화',
+    goal:'팔로워가 적어도 수익화를 미루지 않기 — 첫 수익화를 기획부터 모집까지 직접 열어보기',
+    concepts:['SNS 수익구조','첫 상품 기획 공식','심리적 모집 방법','구글폼 필수 요소','수익화 형태 예시'],
+    lectures:[
+      { id:'w5-1', code:'5-1', title:'팔로워 500명이면 충분한 첫 수익화 오픈공식 (기획법)', video:'Q93G4q_mDMQ' },
+      { id:'w5-2', code:'5-2', title:'팔로워 500명이면 충분한 첫 수익화 오픈공식 (모집편)', video:'EMZ3KII5E3k' }
+    ],
+    resources:[
+      { label:'인스타 수익화 모델 8가지 자료집', sub:'노션', url:'https://invented-fruitadens-b15.notion.site/8-41bfbb0a24a281529713e51bf8398575?source=copy_link' }
+    ]
+  },
+  {
+    n:6, phase:2, title:'같은 오픈, 매출 5배 — 객단가 올리는 판매 설계',
+    goal:'같은 상품, 같은 오픈이어도 설계와 문구에 따라 매출이 5배까지 차이 난다',
+    concepts:['상세페이지 설계','구매 심리','마케팅','객단가 올리기','초과수요 전략'],
+    lectures:[
+      { id:'w6-1', code:'6-1', title:'같은 오픈, 매출 5배 — 객단가 올리는 판매 설계 (2시간)', video:'DTo1oVDWh34' },
+      { id:'w6-2', code:'6-2', title:'[특별 영상] 어떤 모임이든 초과수요로 판매되는 전략 (10분)', video:'9RG0Y6cOzcM' }
+    ],
+    resources:[]
+  },
+  {
+    n:7, phase:2, title:'사업화 입문 프로세스',
+    goal:'월 200~300만원 단계에서 한 단계 더 퀀텀점프 (공방 운영 수강생이 이 방법으로 14배 이상 수익)',
+    concepts:['수익구조의 핵심','세부 퍼널 설계','톡방으로 구매 연결','수익구조 피드백 사례'],
+    lectures:[
+      { id:'w7-1', code:'7-1', title:'객단가가 10배 이상 뛰는 수익구조의 핵심', video:'gwtuXa0sVNA' }
+    ],
+    resources:[]
+  },
+  {
+    n:8, phase:2, title:'AI 자동화 · 위임',
+    goal:'월 100~500만원 선에서 당장 적용할 수 있는 위임·자동화 AI 팁',
+    concepts:['AI로 수익화 가치 높이기','랜딩페이지 제작','수수료 0원 자동발송','클로드로 내 홈페이지 만들기'],
+    lectures:[
+      { id:'w8-1', code:'8-1', title:'AI로 수익화의 가치를 끌어올리는 위임 · 자동화', video:'VvrBnYWAPgk' }
+    ],
+    resources:[
+      { label:'클로드로 영상 편집하기', sub:'가장 중요 · 준비 중', url:'' },
+      { label:'클로드 코드로 릴스 분석하기', sub:'준비 중', url:'' }
+    ]
+  }
+];
