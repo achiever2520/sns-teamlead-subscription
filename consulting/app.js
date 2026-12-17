@@ -565,7 +565,17 @@ const COURSE_TOTAL = COURSE_LECTURES.filter(l => !l.notice).length;
 function courseOf(s){
   if (!s.course || typeof s.course !== 'object') s.course = {};
   if (!s.course.done || typeof s.course.done !== 'object') s.course.done = {};
+  if (!s.course.cl || typeof s.course.cl !== 'object') s.course.cl = {};
   return s.course;
+}
+function clOf(s, n){
+  const c = courseOf(s);
+  if (!c.cl[n] || typeof c.cl[n] !== 'object') c.cl[n] = {};
+  return c.cl[n];
+}
+function clCount(s, w){
+  const m = clOf(s, w.n);
+  return (w.checklist || []).filter((_, i) => m[i]).length;
 }
 function lectureById(id){ return COURSE_LECTURES.find(l => l.id === id) || COURSE_LECTURES[0]; }
 function courseSel(s){
@@ -641,14 +651,17 @@ function courseHTML(s){
           </div>
 
           <div class="block">
-            <h4>핵심 개념</h4>
-            <ul class="ccpts">${W.concepts.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+            <h4>이번 주 핵심 개념</h4>
+            <ul class="ccpts">${W.concepts.map(x => `<li><b>${esc(x.t)}</b><span>${esc(x.d)}</span></li>`).join('')}</ul>
           </div>
 
           <div class="block">
             <h4>자료 · 링크</h4>
             <div class="reslist">${res}</div>
           </div>
+
+          ${checklistHTML(s, W)}
+          ${tasksHTML(W)}
 
           <div class="pfoot">
             ${prev ? `<button type="button" class="btn btn-sm" data-act="pickLecture" data-id="${prev.id}">← 이전 강의</button>` : '<span></span>'}
@@ -661,8 +674,91 @@ function courseHTML(s){
   </div>`;
 }
 
-function courseSideHTML(s){
-  const c = courseOf(s), doneN = courseDone(s), pct = coursePct(s), cur = courseSel(s);
+function checklistHTML(s, W){
+  const m = clOf(s, W.n), done = clCount(s, W), total = (W.checklist || []).length, full = done === total;
+  if (!total) return '';
+  return `
+  <div class="block">
+    <div class="blk-h">
+      <h4>이번 주 세팅 체크리스트</h4>
+      <span class="clk-count${full ? ' full' : ''}" id="clCount-${W.n}">${done} / ${total}${full ? ' · 이번 주 완료 🔥' : ''}</span>
+    </div>
+    <div class="clk-list">
+      ${W.checklist.map((label, i) => `
+        <button type="button" class="clk-item${m[i] ? ' on' : ''}" role="checkbox" aria-checked="${m[i] ? 'true' : 'false'}"
+          data-act="toggleCl" data-week="${W.n}" data-idx="${i}" aria-label="${esc(label)}">
+          <span class="bx" aria-hidden="true"></span>
+          <span class="tx">${esc(label)}</span>
+        </button>`).join('')}
+    </div>
+  </div>`;
+}
+
+function tasksHTML(W){
+  const list = W.tasks || [];
+  if (!list.length) return '';
+  return `
+  <div class="block">
+    <div class="blk-h">
+      <h4>과제 양식</h4>
+      <span class="blk-sub">복사해서 채워 넣으세요 · 마감 ${esc(W.due)}</span>
+    </div>
+    <div class="task-list">
+      ${list.map((task, i) => `
+        <div class="tk">
+          <div class="tk-h"><span class="tk-n">${p2(i + 1)}</span><b>${esc(task.title)}</b></div>
+          <div class="tk-body">
+            ${task.hint ? `<p class="tk-hint">${esc(task.hint)}</p>` : ''}
+            <pre class="tk-pre">${esc(task.text)}</pre>
+            <div class="tk-f">
+              <button type="button" class="btn btn-xs btn-dark" data-act="copyTask" data-week="${W.n}" data-idx="${i}">복사하기</button>
+              <span class="tk-note">붙여넣고 내용만 채우면 끝</span>
+            </div>
+          </div>
+        </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function copyText(text){
+  const fallback = () => {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    } catch (e){ return false; }
+  };
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext){
+      return navigator.clipboard.writeText(text).then(() => true).catch(fallback);
+    }
+  } catch (e){ /* fallback */ }
+  return Promise.resolve(fallback());
+}
+
+/* 체크리스트 체크: 그 줄과 카운터만 갱신 (영상 재생 유지) */
+function refreshChecklist(s, w, idx){
+  const m = clOf(s, w.n);
+  $$(`[data-act="toggleCl"][data-week="${w.n}"]`).forEach(b => {
+    if (Number(b.dataset.idx) !== idx) return;
+    b.classList.toggle('on', !!m[idx]);
+    b.setAttribute('aria-checked', m[idx] ? 'true' : 'false');
+  });
+  const done = clCount(s, w), total = (w.checklist || []).length, full = done === total;
+  const el = $('#clCount-' + w.n);
+  if (el){
+    el.textContent = `${done} / ${total}${full ? ' · 이번 주 완료 🔥' : ''}`;
+    el.classList.toggle('full', full);
+  }
+}
+
+function courseSideHTML(s){  const c = courseOf(s), doneN = courseDone(s), pct = coursePct(s), cur = courseSel(s);
   const phrows = COURSE_PHASES.map(p => {
     const ls = COURSE_LECTURES.filter(l => l.phase === p.n && !l.notice);
     const dn = ls.filter(l => c.done[l.id]).length;
@@ -1881,6 +1977,33 @@ document.addEventListener('click', (e) => {
       refreshCourse(s, lec);
       toast(c.done[lec.id] ? '수강 완료 체크' : '완료 체크를 해제했습니다',
         c.done[lec.id] ? `완료 ${courseDone(s)} / ${COURSE_TOTAL}강 · ${coursePct(s)}%` : '진도율에 바로 반영됩니다');
+      return;
+    }
+    case 'toggleCl': {
+      const s = activeStudent(), n = Number(t.dataset.week), i = Number(t.dataset.idx);
+      const w = COURSE[n - 1];
+      if (!w) return;
+      const m = clOf(s, n);
+      m[i] = !m[i];
+      save(); refreshChecklist(s, w, i);
+      if (clCount(s, w) === w.checklist.length) toast(`${n}주차 세팅 체크리스트 완료 🔥`, '이번 주 준비 끝 — 과제 양식 채워서 제출하세요');
+      return;
+    }
+    case 'copyTask': {
+      const W = COURSE[Number(t.dataset.week) - 1];
+      const task = W && (W.tasks || [])[Number(t.dataset.idx)];
+      if (!task) return;
+      const btn = t, label = btn.textContent;
+      copyText(task.text).then(ok => {
+        if (ok){
+          toast('과제 양식을 복사했습니다', '붙여넣고 내용만 채우면 됩니다');
+          btn.textContent = '복사됨 ✓';
+          btn.classList.add('copied');
+          setTimeout(() => { btn.textContent = label; btn.classList.remove('copied'); }, 1800);
+        } else {
+          toast('복사가 막혔습니다', '양식 영역을 길게 눌러 직접 복사해 주세요', 'acc');
+        }
+      });
       return;
     }
     case 'saveReco': {

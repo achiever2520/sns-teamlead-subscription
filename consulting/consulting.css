@@ -789,3 +789,48 @@ a.rescard:focus-visible{outline:2px solid #B9C4D2;outline-offset:2px}
   .ctoc{display:none !important}
   .play{display:none}
 }
+
+/* ---------------- 개념 강의실 · 핵심 개념 / 체크리스트 / 과제 양식 ---------------- */
+.ccpts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ccpts li{background:#F7F9FB;border:1px solid var(--ln);border-radius:12px;padding:13px 15px;line-height:1.5;font-weight:400}
+.ccpts li b{display:block;font-size:15px;font-weight:700;color:var(--ink);letter-spacing:-.02em}
+.ccpts li span{display:block;font-size:13.5px;color:var(--i3);margin-top:4px;line-height:1.6}
+.blk-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.blk-h h4{margin-bottom:0}
+.blk-sub{font-size:13.5px;color:var(--i4);font-weight:500}
+.clk-count{font-size:14px;font-weight:700;color:var(--i3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.clk-count.full{color:var(--ok)}
+.clk-list{display:flex;flex-direction:column;gap:8px}
+.clk-item{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;padding:13px 16px;background:#fff;border:1px solid var(--ln2);border-radius:12px;transition:background .12s,border-color .12s}
+.clk-item:hover{background:#F8FAFC;border-color:var(--ln)}
+.clk-item:focus-visible{outline:2px solid #B9C4D2;outline-offset:2px}
+.clk-item .bx{width:22px;height:22px;flex:0 0 auto;margin-top:1px;border:1.5px solid #CBD3DE;border-radius:7px;background:#fff;position:relative}
+.clk-item.on .bx{background:var(--ink);border-color:var(--ink)}
+.clk-item.on .bx::after{content:"";position:absolute;left:7px;top:2px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.clk-item .tx{font-size:15.5px;color:var(--i2);line-height:1.5;font-weight:500}
+.clk-item.on .tx{color:var(--ink);font-weight:600}
+
+.task-list{display:flex;flex-direction:column;gap:12px}
+.tk{border:1px solid var(--ln);border-radius:14px;background:#fff;overflow:hidden}
+.tk-h{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--ln2);background:#FCFDFE;flex-wrap:wrap}
+.tk-h b{font-size:15px;font-weight:700;letter-spacing:-.02em}
+.tk-n{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--i4);background:#F1F3F7;border-radius:6px;padding:2px 7px}
+.tk-body{padding:14px 16px 16px}
+.tk-hint{font-size:14px;color:var(--i3);line-height:1.65;margin-bottom:10px}
+.tk-pre{margin:0;padding:14px 16px;background:#F8FAFC;border:1px solid var(--ln2);border-radius:12px;
+  font-family:inherit;font-size:14.5px;line-height:1.8;color:var(--ink);white-space:pre-wrap;word-break:break-word;letter-spacing:-.005em}
+.tk-f{display:flex;align-items:center;gap:12px;margin-top:11px;flex-wrap:wrap}
+.tk-note{font-size:13px;color:var(--i4)}
+.btn-xs.copied{background:var(--ok);border-color:var(--ok);color:#fff}
+
+@media (max-width:900px){
+  .ccpts{grid-template-columns:1fr}
+  .tk-pre{font-size:14px;padding:13px 14px}
+  .clk-item{padding:14px 15px}
+}
+@media (max-width:560px){
+  .ccpts li b{font-size:14.5px}
+  .clk-item .tx{font-size:15px}
+  .blk-h{gap:6px}
+  .blk-sub{font-size:13px}
+}
