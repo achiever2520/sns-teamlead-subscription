@@ -7,6 +7,9 @@
    ============================================================ */
 'use strict';
 
+/* 페이지 모드 — 수강생 화면(index.html)과 관리자 화면(admin/index.html)은 서로 다른 페이지.
+   각 페이지가 window.PORTAL_MODE를 선언하면 그 화면으로 고정되고, 전환 버튼은 노출되지 않는다. */
+const PORTAL_MODE = window.PORTAL_MODE === 'admin' ? 'admin' : window.PORTAL_MODE === 'student' ? 'student' : null;
 const LS_KEY = 'sflip.consulting.v1';
 const TOTAL_WEEKS = 12;
 const $ = (sel, root) => (root || document).querySelector(sel);
@@ -182,7 +185,7 @@ function seedState(){
   }
   return {
     v: 1,
-    view: 'student',
+    view: PORTAL_MODE || 'student',
     tab: 'home',
     studentId: 's4',
     openWeek: {},
@@ -216,7 +219,7 @@ function loadState(){
       const p = JSON.parse(raw);
       if (p && p.v === 1 && Array.isArray(p.students) && p.students.length){
         p.tab = p.tab || 'home';
-        p.view = p.view === 'admin' ? 'admin' : 'student';
+        p.view = PORTAL_MODE || (p.view === 'admin' ? 'admin' : 'student');
         p.admin = Object.assign({ tab:'today', briefFor:'s1', filter:'all', q:'', month:'2026-12', remind:{}, recoFor:null, upDraft:'', upFor:'s1', nextColumn:NEXT_COLUMN_DEFAULT, columnScheduled:false, drawer:null }, p.admin || {});
         p.openWeek = p.openWeek || {};
         p.pickSess = p.pickSess || {};
@@ -225,7 +228,7 @@ function loadState(){
       }
     }
   } catch (e){ /* 손상된 저장값은 새 시드로 복구 */ }
-  const s = seedState(); persist(s); return s;
+  const s = seedState(); if (PORTAL_MODE) s.view = PORTAL_MODE; persist(s); return s;
 }
 function persist(state){
   try { localStorage.setItem(LS_KEY, JSON.stringify(state || S)); } catch (e){}
@@ -303,7 +306,10 @@ const STUDENT_TABS = [['home','이번 주'],['room','강의실'],['course','개�
 const ADMIN_TABS = [['today','오늘'],['brief','5분 브리핑'],['db','수강생 DB'],['report','월간 리포트'],['send','발송 센터']];
 
 function renderSeg(){
-  $$('.seg button').forEach(b => b.setAttribute('aria-selected', b.dataset.view === S.view ? 'true' : 'false'));
+  const seg = $('.seg');
+  if (!seg) return;
+  if (PORTAL_MODE){ seg.hidden = true; return; }
+  $$('.seg button', seg).forEach(b => b.setAttribute('aria-selected', b.dataset.view === S.view ? 'true' : 'false'));
 }
 function renderNav(){
   const nav = $('#nav');
@@ -2291,6 +2297,12 @@ function setTab(tab){
   render();
 }
 function setView(v){
+  if (PORTAL_MODE){
+    /* 화면이 페이지로 고정된 경우 — 다른 화면으로 가려면 해당 페이지로 이동 */
+    if (v === 'admin' && PORTAL_MODE === 'student'){ location.href = 'admin/index.html'; return; }
+    if (v === 'student' && PORTAL_MODE === 'admin'){ S.tab = 'home'; save(); location.href = '../index.html'; return; }
+    return;
+  }
   S.view = v;
   if (v === 'admin' && !S.admin.tab) S.admin.tab = 'today';
   save();
@@ -2301,7 +2313,8 @@ function setView(v){
 /* 시작 */
 (function init(){
   const h = (location.hash || '').replace('#', '');
-  if (h === 'admin' || h === 'student') S.view = h;
+  if (PORTAL_MODE) S.view = PORTAL_MODE;
+  else if (h === 'admin' || h === 'student') S.view = h;
   if (S.view === 'admin' && !ADMIN_TABS.some(([k]) => k === S.admin.tab)) S.admin.tab = 'today';
   if (S.view === 'student' && !STUDENT_TABS.some(([k]) => k === S.tab)) S.tab = 'home';
   render();
