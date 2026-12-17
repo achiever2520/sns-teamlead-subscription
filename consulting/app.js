@@ -324,19 +324,14 @@ function heroStudentHTML(s){
   const cw = curWeek(s), nc = nextConsult(s), cur = CURRICULUM[cw-1], w = s.weeks[cw-1];
   const submitted = !!w.assign;
   const isD1 = nc.dday <= 1;
-  const lead = [
-    cur.title,
-    `다음 컨설팅 ${mdwLabel(nc.date)} ${s.consult.time}`,
-    submitted ? `과제 ${fmtAt(w.assign.at)} 제출 완료` : (isD1 ? '과제 마감 오늘 24:00' : `과제 마감 ${mdwLabel(addDays(nc.date, -1))} 24:00`)
-  ].join(' · ');
+  const lead = `${cur.title} · 다음 컨설팅 ${mdwLabel(nc.date)} ${s.consult.time}`;
   const until = submitted ? atTime(nc.date, s.consult.time) : atTime(addDays(today0(), 1), '00:00');
   return `
   <section class="card hero">
     <div class="hero-l">
       <div class="kicker">
-        <span>총 ${TOTAL_WEEKS}회차 · ${cw}회차 ${submitted ? '제출 완료' : '진행 중'}</span><span class="sep"></span>
         <span>${fmtDate(ymd(today0()))} (${WD_KO[today0().getDay()]})</span><span class="sep"></span>
-        <span>담당 김사은</span>
+        <span>${cw}회차 · 총 ${TOTAL_WEEKS}회차</span>
       </div>
       <h1>${cw}회차 컨설팅 &amp; 과제</h1>
       <p class="lead">${esc(lead)}</p>
@@ -419,14 +414,13 @@ function sbarStudentHTML(s){
   const cw = curWeek(s), nc = nextConsult(s), ar = assignRate(s), at = attendance(s);
   return `
   <div class="sbar">
-    <div><span class="lb">담당</span><span class="vv">김사은</span></div>
     <div><span class="lb">다음 일정</span><span class="vv">${mdwLabel(nc.date)} ${s.consult.time}</span><span class="b ${nc.dday <= 1 ? 'acc' : ''}">${ddayLabel(nc.dday)}</span></div>
     <div><span class="lb">진행</span><span class="vv">${cw}회차</span><span class="lb sep">/ 총 12회차 · ${overallPct(s)}%</span></div>
-    <div><span class="lb">출석</span><span class="vv">${at.pct}%</span><span class="lb">과제 ${ar.pct}%</span></div>
+    <div><span class="lb">출석</span><span class="vv">${at.pct}%</span><span class="lb">과제</span><span class="vv">${ar.pct}%</span></div>
     <div>
-      <span class="lb">데모 계정</span>
+      <span class="lb">계정</span>
       <select class="sel-mini" data-sel="student" aria-label="데모 수강생 계정 전환">
-        ${S.students.map(x => `<option value="${x.id}" ${x.id === s.id ? 'selected' : ''}>${esc(x.name)} · ${esc(x.biz)} (W${curWeek(x)})</option>`).join('')}
+        ${S.students.map(x => `<option value="${x.id}" ${x.id === s.id ? 'selected' : ''}>${esc(x.name)} · ${esc(x.biz)}</option>`).join('')}
       </select>
     </div>
   </div>`;
@@ -440,11 +434,7 @@ function roomHTML(s){
   const sel = open > 0 ? open : cw;
   return `
   <div class="between" style="margin:2px 0 -2px">
-    <div class="kicker">TRAINING ROOM <span class="sep"></span> 12주 커리큘럼</div>
-    <div class="row hide-sm" style="gap:6px">
-      <span class="b">강의자료 전체 열람</span>
-      <span class="b ok">컨설팅 요약 자동 업로드</span>
-    </div>
+    <div class="kicker">강의실 · 12주 커리큘럼</div>
   </div>
   <div class="room">
     <div class="wlist">
@@ -543,8 +533,7 @@ function sidePanelHTML(s, w, cw){
              <button type="button" data-act="aKind" data-kind="file">파일명</button>
            </div>
            <input class="inp" id="af-${s.id}-${w.n}" placeholder="제출 링크를 붙여넣으세요" aria-label="${w.n}주차 과제 제출">
-           <button type="button" class="btn btn-dark btn-block btn-sm" style="margin-top:7px" data-act="submitAssign" data-week="${w.n}">과제 제출</button>
-           <div class="note" style="margin-top:7px">제출하면 컨설팅 첫 5분 브리핑에 자동 반영됩니다.</div>
+           <button type="button" class="btn btn-dark btn-block btn-sm" style="margin-top:10px" data-act="submitAssign" data-week="${w.n}">과제 제출</button>
          </div>`;
 
   return `
@@ -552,14 +541,12 @@ function sidePanelHTML(s, w, cw){
     <div class="card-h"><h3>실행 포인트</h3><span class="hint-t">${doneN}/${cur.chk.length} 완료 · W${p2(w.n)}</span></div>
     <div class="card-b">
       ${chks}
-      ${future ? '<div class="note" style="margin-top:8px">이번 주차가 열리면 체크가 활성화됩니다.</div>'
-               : '<div class="note" style="margin-top:8px">체크할 때마다 진행률이 바로 올라갑니다.</div>'}
     </div>
   </div>
   <div class="card">
     <div class="card-h"><h3>${w.n}주차 과제</h3><span class="hint-t">마감 ${deadline}</span></div>
     <div class="card-b">
-      <p style="font-size:11.5px;color:var(--i2);margin-bottom:9px">${esc(cur.task)}</p>
+      <p class="task-t">${esc(cur.task)}</p>
       ${assign}
     </div>
   </div>`;
@@ -594,8 +581,8 @@ function timelineStudentHTML(s){
     ? `<ul class="cslist">${cs.text.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
        <div class="rf-src">${cs.auto ? '컨설팅 요약 자동 업로드' : '관리자 업로드'} · ${fmtAt(cs.at)}</div>`
     : `<div class="note" style="margin-top:2px">${locked
-        ? `${sel}회차 컨설팅이 끝나면 요약이 이 자리에 올라옵니다.`
-        : '이 회차 요약이 아직 없습니다. 관리자 화면 → 요약 업로드로 반영됩니다.'}</div>`;
+        ? `${sel}회차 컨설팅이 끝나면 요약이 올라옵니다.`
+        : '이 회차 요약은 아직 없습니다.'}</div>`;
 
   const chkCount = w.chk.filter(Boolean).length;
   const chkList = `<div class="sess-chk">
@@ -613,14 +600,12 @@ function timelineStudentHTML(s){
   <section class="card sess">
     <div class="sess-top">
       <div class="sess-h">
-        <div class="kicker">SESSION TIMELINE <span class="sep"></span> 12회차 과정</div>
         <div class="sess-total"><b>총 ${TOTAL_WEEKS}회차</b>
           <span>· 현재 <b class="cur-n">${allDone ? '수료' : cw + '회차'}</b></span></div>
       </div>
       <div class="sess-meta">
-        <div class="row" style="gap:4px;justify-content:flex-end">
+        <div class="row" style="gap:8px;justify-content:flex-end">
           <span class="b ok">완료 ${doneN}</span>
-          <span class="b info">진행 ${allDone ? 0 : 1}</span>
           <span class="b">예정 ${TOTAL_WEEKS - doneN - (allDone ? 0 : 1)}</span>
           <span class="b">회고 ${recoCount(s)}/${doneN}</span>
         </div>
@@ -642,12 +627,12 @@ function timelineStudentHTML(s){
       <div>
         <div class="sess-rh"><h4>셀프 회고</h4><span class="hint-t">${sel}회차 · ${reco.at ? `저장됨 ${fmtAt(reco.at)}` : '작성 전'}</span></div>
         ${locked
-          ? `<div class="note" style="margin:2px 0 8px">${sel}회차는 아직 진행 전입니다. 컨설팅이 끝나면 회고를 남길 수 있습니다.</div>`
-          : `<div class="sess-sub">컨설팅 직후 3분이면 충분합니다. 저장한 내용은 관리자 5분 브리핑에 바로 보입니다.</div>`}
+          ? `<div class="note" style="margin:0 0 12px">${sel}회차는 진행 전입니다. 컨설팅이 끝나면 회고를 남길 수 있습니다.</div>`
+          : ''}
         <div class="rf">${fields}</div>
         <div class="rf-foot">
           <button type="button" class="btn btn-sm btn-dark" data-act="saveReco" data-n="${sel}"${locked ? ' disabled' : ''}>회고 저장</button>
-          <span class="rf-hint">${reco.at ? `마지막 저장 ${fmtAt(reco.at)}` : '회차별로 저장됩니다'}</span>
+          <span class="rf-hint">${reco.at ? `마지막 저장 ${fmtAt(reco.at)}` : '회차별 저장'}</span>
         </div>
         <input class="inp rf-memo" type="text" data-reco="memo" data-n="${sel}" value="${esc(reco.memo)}"
           placeholder="자유 메모 (선택)" aria-label="${sel}회차 자유 메모"${locked ? ' disabled' : ''}>
@@ -677,15 +662,15 @@ function contentDashHTML(s){
         <div class="wd-d">${mdLabel(d)} (${['일','월','화','수','목','금','토'][d.getDay()]})</div>
         <div class="wd-p">${list.length
           ? list.map(p => `<span class="pchip ${p.planned ? 'plan' : p.type === '스레드' ? 'th' : 'ig'}" title="${esc(p.title)}">${p.planned ? '예정' : p.type === '스레드' ? '스레드' : '인스타'} · ${p.at} <span style="opacity:.75">${esc(p.title)}</span></span>`).join('')
-          : '<span style="font-size:10.5px;color:var(--i4)">—</span>'}</div>
+          : '<span class="mut">—</span>'}</div>
       </div>`;
     }).join('')}
   </div>`;
 
   return `
   <div class="between" style="margin:2px 0 -2px">
-    <div class="kicker">CONTENT <span class="sep"></span> @${esc(escapeless(s.handle))}</div>
-    <div class="row" style="gap:6px"><span class="b ok">계정 연동됨</span><span class="b info">MUSE 1차 분석</span></div>
+    <div class="kicker">콘텐츠 · @${esc(escapeless(s.handle))}</div>
+    <div class="row" style="gap:8px"><span class="b ok">계정 연동됨</span></div>
   </div>
 
   <div class="grid g2">
@@ -695,8 +680,7 @@ function contentDashHTML(s){
         <div class="stat3">
           <div><span>이번 주 스레드</span><b>${th}<small>개</small></b><em>목표 3개</em></div>
           <div><span>이번 주 인스타</span><b>${ig}<small>개</small></b><em>릴스 · 피드</em></div>
-          <div><span>최근 7일</span><b>${r7.length}<small>건</small></b><em>스레드 ${countByType(r7,'스레드')} · IG ${r7.length - countByType(r7,'스레드')}</em></div>
-        </div>
+          <div><span>최근 7일</span><b>${r7.length}<small>건</small></b><em>스레드 ${countByType(r7,'스레드')} · IG ${r7.length - countByType(r7,'스레드')}</em></div>        </div>
         ${cal}
         <div class="legend">
           <span><i style="background:#F2F7FD;border-color:#DAE7F6"></i>스레드</span>
@@ -727,7 +711,7 @@ function contentDashHTML(s){
           <div class="mini-h"><h4>개선 포인트 3가지</h4><span>1차 진단</span></div>
           <ul class="plist">${muse.points.map((t, i) => `<li><span class="no">${i+1}</span><span>${esc(t)}</span></li>`).join('')}</ul>
         </div>
-        <div class="note" style="margin-top:9px">계정 톤 · ${esc(s.tone)}</div>
+        <div class="note" style="margin-top:14px">계정 톤 · ${esc(s.tone)}</div>
       </div>
     </div>
   </div>
@@ -749,7 +733,6 @@ function contentDashHTML(s){
           <li><span class="rl">프로필 → 폼 전환</span><span class="rv">${Math.max(2, Math.round(muse.save * 1.4))}%</span>${pbar(muse.save * 1.4 * 6, 'ink')}</li>
           <li><span class="rl">주간 업로드 목표</span><span class="rv">${Math.min(100, Math.round(((th + ig) / 5) * 100))}%</span>${pbar(Math.min(100, Math.round(((th + ig) / 5) * 100)), 'ink')}</li>
         </ul>
-        <div class="note" style="margin-top:10px">초기 진단 수치입니다. 컨설팅에서 개선 포인트 3가지를 그대로 짚습니다.</div>
       </div>
     </div>
   </div>`;
@@ -757,7 +740,7 @@ function contentDashHTML(s){
 
 function followerChart(s, cw){
   const vals = s.followers.slice(0, Math.max(2, cw));
-  const W = 520, H = 160, padL = 40, padR = 10, padT = 14, padB = 22;
+  const W = 520, H = 160, padL = 54, padR = 12, padT = 14, padB = 24;
   const max = Math.max(...vals) * 1.06, min = Math.min(...vals) * 0.92;
   const span = Math.max(1, max - min);
   const x = i => padL + (i * (W - padL - padR)) / Math.max(1, vals.length - 1);
@@ -768,7 +751,7 @@ function followerChart(s, cw){
   const grid = [0, .5, 1].map(k => {
     const v = min + span * k, yy = y(v);
     return `<line class="gl" x1="${padL}" y1="${yy.toFixed(1)}" x2="${W-padR}" y2="${yy.toFixed(1)}"></line>
-            <text x="2" y="${(yy+3).toFixed(1)}">${fmtNum(Math.round(v))}</text>`;
+            <text x="4" y="${(yy+4).toFixed(1)}">${fmtNum(Math.round(v))}</text>`;
   }).join('');
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="주차별 팔로워 증가 추세">
     <defs><linearGradient id="gInk" x1="0" y1="0" x2="0" y2="1">
@@ -789,10 +772,9 @@ function columnHTML(){
   const nextCol = S.columns.find(c => !c.open);
   return `
   <div class="between" style="margin:2px 0 -2px">
-    <div class="kicker">EMAIL ARCHIVE <span class="sep"></span> 주차별 SNS 칼럼</div>
-    <div class="row" style="gap:6px">
-      <span class="b ok"><span class="d"></span>매주 월요일 09:00 자동 발송</span>
-      <span class="b">심리적 페이스메이커</span>
+    <div class="kicker">칼럼 수신함 · 주차별 SNS 칼럼</div>
+    <div class="row" style="gap:8px">
+      <span class="b ok"><span class="d"></span>매주 월요일 09:00 발송</span>
     </div>
   </div>
   <div class="card">
@@ -805,7 +787,7 @@ function columnHTML(){
         </li>`).join('')}
     </ul>
     <div class="card-b flat" style="border-top:1px solid var(--ln2)">
-      <div class="note">${nextCol ? `W${p2(nextCol.w)} 칼럼은 ${esc(fmtSent(nextCol.sent))} 발송 예약입니다. ` : ''}칼럼이 매주 도착한다는 사실만으로 수강생은 “계속 하고 있다”는 감각을 유지합니다. 열람률은 관리자 발송 센터에서 확인합니다.</div>
+      <div class="note">${nextCol ? `W${p2(nextCol.w)} 칼럼은 ${esc(fmtSent(nextCol.sent))} 발송 예약입니다.` : '발송 예약된 칼럼이 없습니다.'}</div>
     </div>
   </div>`;
 }
@@ -832,7 +814,7 @@ function adminTodayHTML(){
     ? `오늘 컨설팅 ${todayList.length}건`
     : (next ? `오늘 예정 없음 · 다음 ${mdwLabel(next.nc.date)}` : '예정된 컨설팅 없음');
   const lead = next
-    ? `${next.s.name} · ${next.s.brand} ${next.s.consult.time} · 이번 주 ${todayList.length + upcoming.length}건 · D-1 미제출 ${d1Pending.length}명`
+    ? `${next.s.name} · ${next.s.brand} ${next.s.consult.time}`
     : `전체 ${S.students.length}명`;
 
   const list = (todayList.length ? todayList : upcoming).slice(0, 4);
@@ -840,7 +822,7 @@ function adminTodayHTML(){
   return `
   <section class="card hero">
     <div class="hero-l">
-      <div class="kicker"><span>TODAY ${mdwLabel(t)}</span><span class="sep"></span><span>담당 김사은</span><span class="sep"></span><span>수강생 ${S.students.length}명</span></div>
+      <div class="kicker"><span>${mdwLabel(t)}</span><span class="sep"></span><span>수강생 ${S.students.length}명</span></div>
       <h1>${esc(head)}</h1>
       <p class="lead">${esc(lead)}</p>
     </div>
@@ -852,7 +834,7 @@ function adminTodayHTML(){
 
   ${list.length ? `
   <div class="card">
-    <div class="card-h"><h3>${todayList.length ? '오늘 · 이번 주 컨설팅' : '다가오는 컨설팅'}</h3><span class="hint-t">행을 누르면 브리핑이 열립니다</span></div>
+    <div class="card-h"><h3>${todayList.length ? '오늘 · 이번 주 컨설팅' : '다가오는 컨설팅'}</h3></div>
     <div class="tbl-wrap hide-sm"><table class="tbl">
       <thead><tr><th style="width:32%">수강생</th><th style="width:28%">일정</th><th class="hide-sm" style="width:20%">주차</th><th style="width:12%">과제</th><th class="num hide-sm" style="width:8%">진행률</th></tr></thead>
       <tbody>
@@ -895,10 +877,10 @@ function adminTodayHTML(){
 function tilesAdminHTML(){
   const d1Pending = S.students.filter(s => nextConsult(s).dday === 1 && !s.weeks[curWeek(s)-1].assign).length;
   const items = [
-    ['brief', 'clock', 't-mint', '5분 브리핑', d1Pending ? `D-1 미제출 ${d1Pending}명` : '입장 후 첫 5분'],
-    ['upload', 'mic', 't-violet', '요약 업로드', '컨설팅 종료 후 반영'],
-    ['db', 'users', 't-blue', '수강생 DB', `${S.students.length}명 · 집계`],
-    ['report', 'chart', 't-rose', '월간 리포트', 'PDF 인쇄·내보내기'],
+    ['brief', 'clock', 't-mint', '5분 브리핑', d1Pending ? `D-1 미제출 ${d1Pending}명` : '오늘 첫 5분'],
+    ['upload', 'mic', 't-violet', '요약 업로드', '컨설팅 후 반영'],
+    ['db', 'users', 't-blue', '수강생 DB', `${S.students.length}명`],
+    ['report', 'chart', 't-rose', '월간 리포트', 'PDF 인쇄'],
     ['send', 'send', 't-amber', '발송 센터', 'D-1 독촉 · 칼럼']
   ];
   return `<div class="tiles">${items.map(([tab, icon, tint, label, meta]) => {
@@ -917,7 +899,6 @@ function sbarAdminHTML(){
   const d1Pending = rows.filter(r => r.nc.dday === 1 && !r.s.weeks[curWeek(r.s)-1].assign).length;
   return `
   <div class="sbar">
-    <div><span class="lb">담당</span><span class="vv">김사은</span></div>
     <div><span class="lb">수강생</span><span class="vv">${S.students.length}명</span></div>
     <div><span class="lb">오늘</span><span class="vv">${todayN}건</span><span class="lb sep">이번 주 ${weekN}건</span></div>
     <div><span class="lb">D-1 미제출</span><span class="vv">${d1Pending}명</span></div>
@@ -969,8 +950,9 @@ function briefHTML(briefId){
   const r7 = recent7(s);
   const th = countByType(r7, '스레드'), ig = r7.length - th;
   const miss = [];
-  cur.chk.forEach((label, i) => { if (!w.chk[i]) miss.push({ label, reason: w.reason || '' }); });
-  if (!w.assign) miss.push({ label: `${cw}주차 과제 제출`, reason: w.reason || '' });
+  cur.chk.forEach((label, i) => { if (!w.chk[i]) miss.push({ label, reason: '' }); });
+  if (!w.assign) miss.push({ label: `${cw}주차 과제 제출`, reason: '' });
+  if (miss.length && w.reason) miss[0].reason = w.reason;
   const nc = nextConsult(s);
   const questions = buildQuestions(s, cur, w, miss);
 
@@ -988,11 +970,11 @@ function briefHTML(briefId){
   return `
   <div class="card">
     <div class="card-b flat" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-      <span class="hint-t" style="font-size:10.5px;color:var(--i3);margin-right:2px">브리핑 대상</span>
+      <span class="hint-t" style="margin-right:2px">브리핑 대상</span>
       ${adminRows().map(r => {
         const on = r.s.id === s.id;
         return `<button type="button" class="fchip ${on ? 'on' : ''}" data-act="briefFor" data-sid="${r.s.id}">
-          ${esc(r.s.name)} <span style="color:var(--i4);font-size:10px">${r.nc.dday < 0 ? '지남' : ddayLabel(r.nc.dday)}</span>
+          ${esc(r.s.name)} <span style="color:var(--i4);font-size:13px">${r.nc.dday < 0 ? '지남' : ddayLabel(r.nc.dday)}</span>
         </button>`;
       }).join('')}
     </div>
@@ -1005,8 +987,7 @@ function briefHTML(briefId){
         <div class="bh-m">
           <span>${cw}회차 「${esc(cur.title)}」</span><span class="sep">·</span>
           <span>${mdwLabel(nc.date)} ${s.consult.time}</span><span class="sep">·</span>
-          <span>${ddayLabel(nc.dday)}</span><span class="sep">·</span>
-          <span>총 ${TOTAL_WEEKS}회차 중 ${cw}회차</span>
+          <span>${ddayLabel(nc.dday)}</span>
         </div>
       </div>
       <div class="row" style="gap:6px;flex:0 0 auto">
@@ -1020,12 +1001,12 @@ function briefHTML(briefId){
       <div class="bcell">
         <div class="lab">① 이번 주 과제 이행률</div>
         <div class="val">${weekPct(w)}<small>%</small></div>
-        <div class="sub">체크 ${w.chk.filter(Boolean).length}/${w.chk.length} · ${w.assign ? '과제 제출' : '과제 미제출'}<br>누적 ${ar.pct}% (${ar.done}/${ar.of}주)</div>
+        <div class="sub">체크 ${w.chk.filter(Boolean).length}/${w.chk.length} · ${w.assign ? '과제 제출' : '과제 미제출'}</div>
       </div>
       <div class="bcell">
         <div class="lab">② 미이행 항목</div>
         <div class="val">${miss.length}<small>건</small></div>
-        <div class="sub">${miss.length ? esc(miss[0].label) : '미이행 없음 — 다음 설계로'}${miss.length > 1 ? ` 외 ${miss.length-1}건` : ''}</div>
+        <div class="sub">${miss.length ? esc(miss[0].label) : '미이행 없음'}${miss.length > 1 ? ` 외 ${miss.length-1}건` : ''}</div>
       </div>
       <div class="bcell">
         <div class="lab">③ D-1 마감 준수</div>
@@ -1035,7 +1016,7 @@ function briefHTML(briefId){
       <div class="bcell">
         <div class="lab">④ 최근 7일 업로드</div>
         <div class="val">${r7.length}<small>건</small></div>
-        <div class="sub">스레드 ${th} · 인스타 ${ig}<br>주간 목표 ${th + ig >= 5 ? '달성' : '미달'}</div>
+        <div class="sub">스레드 ${th} · 인스타 ${ig}</div>
       </div>
     </div>
 
@@ -1044,7 +1025,7 @@ function briefHTML(briefId){
         <h4>미이행 항목 · 수강생이 적은 사유 <span>${miss.length}</span></h4>
         ${miss.length
           ? `<ul class="ml">${miss.map((m, i) => `<li><span class="no">${p2(i+1)}</span><span>${esc(m.label)}<span class="rs">${m.reason ? '사유 · ' + esc(m.reason) : '사유 미기재'}</span></span></li>`).join('')}</ul>`
-          : '<div class="note">이번 주 미이행 항목이 없습니다. 지난 주 결과를 1분 복기하고 다음 주 설계로 넘어가세요.</div>'}
+          : '<div class="note">이번 주 미이행 없음.</div>'}
       </div>
       <div class="bpanel">
         <h4>시작하자마자 물어볼 것 <span>5분 안에</span></h4>
@@ -1063,7 +1044,7 @@ function briefHTML(briefId){
                <li><span class="rl">적용할 것</span><span class="rv">${esc(reco.m3) || '—'}</span></li>
                ${reco.memo ? `<li><span class="rl">메모</span><span class="rv">${esc(reco.memo)}</span></li>` : ''}
              </ul>`
-          : `<div class="note">${recoN}회차 셀프 회고가 아직 없습니다 — 수강생 화면 상단 회차 타임라인에서 작성합니다.</div>`}
+          : `<div class="note">${recoN}회차 회고가 아직 없습니다.</div>`}
       </div>
       <div class="bpanel">
         <h4>회차 완료 · 날짜 관리 <span>총 ${TOTAL_WEEKS}회차 · ${doneN} 완료</span></h4>
@@ -1074,12 +1055,12 @@ function briefHTML(briefId){
             ? `<span class="b ok">완료</span><button type="button" class="btn btn-xs link-btn" data-act="sessUndo" data-sid="${s.id}" data-n="${cw}">되돌리기</button>`
             : `<button type="button" class="btn btn-sm btn-dark" data-act="sessDone" data-sid="${s.id}" data-n="${cw}">회차 완료 처리</button>`}
         </div>
-        <div class="wgrid" style="margin-top:9px">
+        <div class="wgrid" style="margin-top:14px">
           ${ss.map(x => `<div class="wcell ${x.done ? 'dn' : ''} ${(x.n === cw && !allDone) ? 'td' : ''}" title="${x.n}회차 · ${mdwLabel(parseYmd(x.date))} · ${x.done ? '완료' : '예정'}">${x.n}</div>`).join('')}
         </div>
-        <div class="note" style="margin-top:8px">${curS.done
+        <div class="note" style="margin-top:12px">${curS.done
           ? `${cw}회차가 완료된 상태입니다. 되돌리면 다시 진행 중이 됩니다.`
-          : `완료 처리하면 ${Math.min(TOTAL_WEEKS, cw + 1)}회차(${mdwLabel(parseYmd(nextS.date))})로 넘어가고, 수강생 타임라인·진행률에 바로 반영됩니다.`}</div>
+          : `완료 처리하면 ${Math.min(TOTAL_WEEKS, cw + 1)}회차(${mdwLabel(parseYmd(nextS.date))})로 넘어갑니다.`}</div>
         ${prevDone ? `<div class="sman-prev">직전 완료 ${prevDone.n}회차 (${mdwLabel(parseYmd(prevDone.date))})
           <button type="button" class="link-btn" data-act="sessUndo" data-sid="${s.id}" data-n="${prevDone.n}">되돌리기</button></div>` : ''}
       </div>
@@ -1141,7 +1122,7 @@ function dbRows(){
 function dbHTML(){
   return `
   <div class="between" style="margin:2px 0 -2px">
-    <div class="kicker">STUDENT DB <span class="sep"></span> ${S.students.length}명 · 집계</div>
+    <div class="kicker">수강생 DB · ${S.students.length}명</div>
     <div class="row" style="gap:6px">
       <button type="button" class="btn btn-sm" data-act="openAdd">${ic('plus')}수강생 추가</button>
       <button type="button" class="btn btn-sm" data-act="printAll">${ic('print')}리포트 인쇄</button>
@@ -1161,31 +1142,28 @@ function dbHTML(){
     <div class="tbl-wrap hide-sm" id="dbTableWrap">${dbTableHTML()}</div>
     <div class="dbcards only-sm" id="dbCardsWrap">${dbCardsHTML()}</div>
   </div>
-  <div class="note">행을 누르면 오른쪽 드로어에 일정 변경 로그 · 주차별 이행 · 미이행 사유가 열립니다.</div>`;
+  <div class="note">행을 누르면 상세 기록이 열립니다.</div>`;
 }
 
 function dbTableHTML(){
   const rows = dbRows();
   return `<table class="tbl">
     <thead><tr>
-      <th>수강생</th><th>주차 · 진행률</th><th>출석률</th><th>이번 주 과제</th>
-      <th>수익 동선</th><th>단톡방</th><th>최근 7일</th><th class="num">팔로워</th><th>다음 컨설팅</th>
+      <th style="width:30%">수강생</th><th style="width:24%">주차 · 진행률</th><th style="width:16%">이번 주 과제</th>
+      <th style="width:17%">수익 동선</th><th style="width:8%">단톡방</th><th style="width:6%">다음</th>
     </tr></thead>
     <tbody>
       ${rows.map(r => {
-        const { s, cw, w, nc, at, d } = r;
+        const { s, cw, w, nc } = r;
         return `<tr class="clk" data-act="openStudent" data-sid="${s.id}">
           <td><div class="who"><span class="av">${esc(initials(s.name))}</span><div><b>${esc(s.name)}</b><em>${esc(s.biz)} · ${esc(s.brand)}</em></div></div></td>
-          <td><div class="pw" style="width:132px">${pbar(overallPct(s), 'ink')}<span>W${cw} ${overallPct(s)}%</span></div></td>
-          <td><div class="pw" style="width:110px">${pbar(at.pct, at.pct >= 90 ? 'ink' : 'warn')}<span>${at.pct}%</span></div></td>
-          <td>${w.assign ? '<span class="b ok">제출</span>' : '<span class="b warn">미제출</span>'} <span class="mut" style="font-size:10px">${r.ar.done}/${r.ar.of}주</span></td>
+          <td><div class="pw" style="width:160px">${pbar(overallPct(s), 'ink')}<span>W${cw} ${overallPct(s)}%</span></div></td>
+          <td>${w.assign ? '<span class="b ok">제출</span>' : '<span class="b warn">미제출</span>'}</td>
           <td>${revenueBadges(s)}</td>
-          <td>${s.chat.on ? `<span class="b ok">유 · ${s.chat.members}명</span>` : '<span class="b">무</span>'}</td>
-          <td class="mut tnum">${recent7(s).length}건</td>
-          <td class="num"><div class="tnum">${fmtNum(s.followers[cw-1] || 0)}</div><div class="${d.d > 0 ? 'up' : d.d < 0 ? 'dn' : 'mut'}" style="font-size:10px">${d.d > 0 ? '+' : ''}${fmtNum(d.d)}</div></td>
-          <td style="white-space:nowrap"><span class="b ${nc.dday <= 1 ? 'acc' : ''}">${cw >= TOTAL_WEEKS && nc.dday < 0 ? '수료' : ddayLabel(nc.dday)}</span> <span class="mut" style="font-size:10px">${mdwShort(nc.date)}</span></td>
+          <td>${s.chat.on ? `<span class="b ok">${s.chat.members}명</span>` : '<span class="b">없음</span>'}</td>
+          <td class="num">${cw >= TOTAL_WEEKS && nc.dday < 0 ? '<span class="b ok">수료</span>' : `<span class="b ${nc.dday <= 1 ? 'acc' : ''}">${ddayLabel(nc.dday)}</span>`}</td>
         </tr>`;
-      }).join('') || '<tr><td colspan="9"><div class="empty">조건에 맞는 수강생이 없습니다.</div></td></tr>'}
+      }).join('') || '<tr><td colspan="6"><div class="empty">조건에 맞는 수강생이 없습니다.</div></td></tr>'}
     </tbody>
   </table>`;
 }
@@ -1224,10 +1202,10 @@ function reportHTML(){
   const arAll = Math.round(S.students.reduce((a, s) => a + assignRate(s).pct, 0) / S.students.length);
 
   return `
-  <section id="reportSec" style="display:flex;flex-direction:column;gap:12px">
+  <section id="reportSec" style="display:flex;flex-direction:column;gap:20px">
     <div class="between no-print">
-      <div class="kicker">MONTHLY REPORT <span class="sep"></span> 인천프 보고서 스타일</div>
-      <div class="row" style="gap:6px">
+      <div class="kicker">월간 리포트 · 수강생 ${S.students.length}명</div>
+      <div class="row" style="gap:10px">
         <div class="reptabs">${months.map(x => `<button type="button" class="${x.month === m.month ? 'on' : ''}" data-act="month" data-m="${x.month}">${x.label}</button>`).join('')}</div>
         <button type="button" class="btn btn-sm btn-dark" data-act="printReport">${ic('print')}PDF 인쇄</button>
       </div>
@@ -1238,7 +1216,7 @@ function reportHTML(){
       <p>${m.month} · 수강생 ${S.students.length}명 · 작성 김사은 · 데이터 기준: 과제 DB + MUSE + 계정 연동</p>
     </div>
 
-    <div class="grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+    <div class="grid g4">
       <div class="kpi"><div class="k-l"><span>평균 팔로워</span></div><div class="k-v">${fmtNum(m.avgFollowers)}<small>명</small></div><div class="k-m">${m.growth > 0 ? `+${m.growth}% MoM` : '기준월'}</div></div>
       <div class="kpi"><div class="k-l"><span>과제 이행률</span></div><div class="k-v">${m.progress}<small>%</small></div><div class="k-m">현재 ${arAll}%</div></div>
       <div class="kpi"><div class="k-l"><span>수익 동선 완료율</span></div><div class="k-v">${m.revenueRate}<small>%</small></div><div class="k-m">현재 ${revRate}%</div></div>
@@ -1256,7 +1234,7 @@ function reportHTML(){
           </div>
         </div>
       </div>
-      <div style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;flex-direction:column;gap:20px">
         <div class="card">
           <div class="card-h"><h3>구축 완료율</h3><span class="hint-t">${m.label} 기준</span></div>
           <div class="card-b">
@@ -1271,7 +1249,7 @@ function reportHTML(){
         <div class="insight">
           <h4>${m.label} 핵심 인사이트</h4>
           <ul>${m.insight.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
-          ${prev ? `<div class="note" style="margin-top:9px">전월(${prev.label}) 대비 팔로워 ${m.avgFollowers >= prev.avgFollowers ? '증가' : '감소'} · 과제 이행률 ${m.progress - prev.progress >= 0 ? '+' : ''}${m.progress - prev.progress}%p</div>` : ''}
+          ${prev ? `<div class="note" style="margin-top:14px">전월(${prev.label}) 대비 팔로워 ${m.avgFollowers >= prev.avgFollowers ? '증가' : '감소'} · 과제 이행률 ${m.progress - prev.progress >= 0 ? '+' : ''}${m.progress - prev.progress}%p</div>` : ''}
         </div>
       </div>
     </div>
@@ -1315,10 +1293,10 @@ function sendHTML(){
   const nextSched = S.columns.find(c => !c.open);
   return `
   <div class="between" style="margin:2px 0 -2px">
-    <div class="kicker">SEND CENTER <span class="sep"></span> 알림톡 · 이메일</div>
+    <div class="kicker">발송 센터 · 알림톡 · 이메일</div>
     <span class="b">데모 · 실제 발송되지 않습니다</span>
   </div>
-  <div class="grid g2" style="align-items:start">
+  <div class="grid" style="grid-template-columns:1fr;align-items:start">
     <div class="card">
       <div class="card-h">
         <h3>D-1 과제 독촉</h3>
@@ -1334,7 +1312,7 @@ function sendHTML(){
         <div class="note">[에스플립] <b>{수강생}</b>님, 내일 <b>{시각}</b> 1:1 컨설팅입니다.<br>
         시작 전까지 이번 주 과제를 올려주세요. 첫 5분 브리핑에서 이행도와 사유를 먼저 확인합니다.<br>
         · 미제출 시 리마인드 1회(당일 오전 9시) 추가 발송</div>
-        <div class="note" style="margin-top:7px;border:0;background:none;padding:0">컨설팅 하루 전 18:00 자동 발송 · 알림톡 실패 시 SMS → 이메일 순으로 폴백</div>
+        <div class="note" style="margin-top:10px;border:0;background:none;padding:0">전날 18:00 자동 발송 · 알림톡 실패 시 SMS → 이메일 폴백</div>
       </div>
     </div>
 
@@ -1343,11 +1321,11 @@ function sendHTML(){
       <div class="clrow head"><span>주차</span><span>제목</span><span>발송일</span><span>오픈율</span><span>상태</span></div>
       ${S.columns.map(c => `
         <div class="clrow">
-          <span class="mono" style="font-size:10px;color:var(--i3)">W${p2(c.w)}</span>
-          <span style="min-width:0"><b>${esc(c.subject)}</b><span class="cs">${esc(c.preview)}</span></span>
-          <span class="mono" style="font-size:10px;color:var(--i3)">${esc(fmtSent(c.sent))}</span>
-          <span class="mono" style="font-size:10.5px">${c.open ? c.open + '%' : '—'}</span>
-          <span>${c.open ? '<span class="b ok">발송 완료</span>' : (S.admin.columnScheduled ? '<span class="b ok">예약 ✓</span>' : '<span class="b warn">예약</span>')}</span>
+          <span class="cl-w mono">W${p2(c.w)}</span>
+          <span class="cl-t"><b>${esc(c.subject)}</b><span class="cs">${esc(c.preview)}</span></span>
+          <span class="cl-d mono">${esc(fmtSent(c.sent))}</span>
+          <span class="cl-o mono">${c.open ? c.open + '%' : '—'}</span>
+          <span class="cl-s">${c.open ? '<span class="b ok">발송 완료</span>' : (S.admin.columnScheduled ? '<span class="b ok">예약 ✓</span>' : '<span class="b warn">예약</span>')}</span>
         </div>`).join('')}
       <div class="card-b" style="border-top:1px solid var(--ln2)">
         <div class="mini-h"><h4>다음 주 예약 칼럼 미리보기 · 편집</h4><span>${nextSched ? `W${p2(nextSched.w)} · ${esc(fmtSent(nextSched.sent))}` : '예약 없음'}</span></div>
@@ -1368,7 +1346,7 @@ function remindRow(r){
   const submitted = !!w.assign;
   return `
   <div class="rmrow">
-    <div class="rm-n"><span class="av" style="width:24px;height:24px;font-size:10px;border-radius:6px">${esc(initials(s.name))}</span><div style="min-width:0"><b>${esc(s.name)}</b> <span>${esc(s.biz)}</span></div></div>
+    <div class="rm-n"><span class="av">${esc(initials(s.name))}</span><div style="min-width:0"><b>${esc(s.name)}</b> <span>${esc(s.biz)}</span></div></div>
     <div class="mut">${mdwLabel(r.nc.date)} ${s.consult.time}</div>
     <div>${submitted ? '<span class="b ok">제출</span>' : '<span class="b warn">미제출</span>'}</div>
     <div>${st ? `<span class="b ${st.test ? '' : 'ok'}">${st.test ? '테스트' : '발송'} · ${fmtAt(st.at)}</span>` : '<span class="b">미발송</span>'}</div>
@@ -1413,7 +1391,7 @@ function drawerStudentHTML(s){
   <div class="dsec">
     <h5>주차별 과제 이행 (${s.weeks.filter(w => w.assign).length}/12)</h5>
     <div class="wgrid">${cells}</div>
-    <div class="legend" style="margin-top:7px"><span><i style="background:#F1FAF7;border-color:#D3EDE5"></i>제출</span><span><i style="background:#FDF8EE;border-color:#F0E2C6"></i>진행</span><span><i style="background:#FDF4F2;border-color:#F2DAD5"></i>미제출</span></div>
+    <div class="legend" style="margin-top:12px"><span><i style="background:#F1FAF7;border-color:#D3EDE5"></i>제출</span><span><i style="background:#FDF8EE;border-color:#F0E2C6"></i>진행</span><span><i style="background:#FDF4F2;border-color:#F2DAD5"></i>미제출</span></div>
   </div>
 
   <div class="dsec">
@@ -1450,7 +1428,7 @@ function drawerStudentHTML(s){
         <button type="button" class="${x.done ? 'on' : ''}" data-act="sessToggle" data-sid="${s.id}" data-n="${x.n}" aria-pressed="${x.done}" aria-label="${x.n}회차 완료 전환">${x.done ? '완료' : '예정'}</button>
       </div>`).join('')}
     </div>
-    <div class="note" style="margin-top:7px">날짜를 바꾸면 다음 컨설팅·타임라인에 바로 반영됩니다. 완료를 누르면 그 회차가 닫히고 다음 회차로 넘어갑니다.</div>
+    <div class="note" style="margin-top:14px">날짜를 바꾸면 타임라인·다음 컨설팅에 바로 반영됩니다.</div>
   </div>
 
   <div class="dsec">
@@ -1568,8 +1546,7 @@ function studentHTML(){
     ${tab === 'home' ? heroStudentHTML(s) + timelineStudentHTML(s) + tilesStudentHTML(s) : ''}
     ${sbarStudentHTML(s)}
     ${tab === 'home' ? kpisStudentHTML(s) : body}
-    ${tab === 'home' ? `
-      <div class="note">이 화면은 데모입니다. 계정 연동(@${esc(escapeless(s.handle))}) · MUSE 1차 분석 · 과제 DB는 실서비스에서 API로 채워지고, 과제 제출 시각과 컨설팅 요약은 관리자 화면과 같은 DB를 봅니다.</div>` : ''}
+    ${tab === 'home' ? '' : ''}
   `;
 }
 
