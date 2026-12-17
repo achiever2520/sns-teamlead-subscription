@@ -616,7 +616,7 @@ function courseHTML(s){
         <div class="phead">
           <div class="kicker">
             <span>W${p2(W.n)}</span><span class="sep"></span>
-            <span>${esc(ph.label)} · ${esc(ph.sub)}</span><span class="sep"></span>
+            <span class="hide-sm">${esc(ph.label)} · ${esc(ph.sub)}</span><span class="sep hide-sm"></span>
             <span>${esc(L.code)}</span>
           </div>
           <span class="b${done ? ' ok' : ''}" id="pBadge">${done ? '수강 완료' : '미수강'}</span>
